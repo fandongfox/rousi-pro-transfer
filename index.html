@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rousi Pro 转种工具</title>
+<style>
+  /* ============================================================
+     Design tokens — 白天（浅色简洁风，酒红主色）/ 黑天（深色 + 酒红）
+     所有颜色集中在此，切换 [data-theme="dark"] 即可整体换肤
+     ============================================================ */
+  :root {
+    --bg-page: #f4f5f7;
+    --bg-card: #ffffff;
+    --bg-soft: #fafbfc;
+    --bg-input: #ffffff;
+    --border: #e6e8ec;
+    --border-strong: #d7dbe2;
+    --border-hover: #bfc6d1;
+    --row-border: #f0f1f4;
+    --row-hover: #faf7f8;
+    --scroll-thumb: #d5dae2;
+    --scroll-thumb-hover: #bcc4d0;
+    --log-bg: #f8f9fb;
+    --mask-bg: rgba(17, 24, 39, 0.45);
+
+    --primary: #b01e34;
+    --primary-btn: #b01e34;
+    --primary-btn-hover: #8f1729;
+    --primary-soft: #fbecf0;
+    --primary-border: #f2c6d0;
+    --primary-shadow: 0 2px 6px rgba(176, 30, 52, 0.18);
+    --primary-ring: rgba(176, 30, 52, 0.22);
+    --on-primary: #ffffff;
+
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --green-soft: #f0fdf4;
+    --green-border: #bbf7d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-text: #926024;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #dbeafe;
+    --purple: #7c3aed;
+    --purple-hover: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --purple-border: #ede9fe;
+    --slate: #64748b;
+    --slate-soft: #f1f5f9;
+    --slate-border: #e2e8f0;
+    --qb1-fg: #1d4ed8; --qb1-bg: #eff6ff; --qb1-bd: #dbeafe;
+    --qb2-fg: #7c3aed; --qb2-bg: #f5f3ff; --qb2-bd: #ede9fe;
+    --qb3-fg: #c2410c; --qb3-bg: #fff7ed; --qb3-bd: #ffedd5;
+
+    --text: #1f2329;
+    --text-sub: #6b7280;
+    --text-dim: #9ca3af;
+
+    --hero-bg: linear-gradient(100deg, #17181d 0%, #2b1419 45%, #7d1a2b 100%);
+    --hero-shadow: 0 6px 22px rgba(125, 26, 43, 0.16);
+    --hero-text: #ffffff;
+    --hero-sub: #d6c7cb;
+    --hero-stat-lbl: #cbbcc0;
+    --hero-pill-bg: rgba(255,255,255,0.10);
+    --hero-pill-border: rgba(255,255,255,0.18);
+    --hero-pill-text: #f3e7ea;
+    --hero-ver-bg: rgba(255,255,255,0.14);
+    --hero-ver-border: rgba(255,255,255,0.22);
+    --hero-stat-bg: rgba(255,255,255,0.07);
+    --hero-stat-border: rgba(255,255,255,0.12);
+    --hero-dot: #f87171;
+
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    --fab-shadow: 0 6px 20px rgba(124, 58, 237, 0.38);
+    --theme-btn-bg: #f1f5f9;
+    --theme-btn-active-bg: #ffffff;
+    --theme-btn-active-text: #b01e34;
+
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.03);
+    --shadow-float: 0 8px 28px rgba(16, 24, 40, 0.14);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Courier New", monospace;
+  }
+
+  /* 黑天主题：深色底 + 酒红/红点缀 */
+  [data-theme="dark"] {
+    --bg-page: #0e0f13;
+    --bg-card: #191b22;
+    --bg-soft: #22252e;
+    --bg-input: #1d2028;
+    --border: #2c303b;
+    --border-strong: #3a3f4d;
+    --border-hover: #4d5465;
+    --row-border: #262a34;
+    --row-hover: #222630;
+    --scroll-thumb: #3a3f4d;
+    --scroll-thumb-hover: #4d5465;
+    --log-bg: #14161c;
+    --mask-bg: rgba(5, 6, 10, 0.68);
+
+    --primary: #e03a52;
+    --primary-btn: #c81e38;
+    --primary-btn-hover: #a8182e;
+    --primary-soft: #3a1c26;
+    --primary-border: #6b2638;
+    --primary-shadow: 0 2px 8px rgba(200, 30, 56, 0.32);
+    --primary-ring: rgba(224, 58, 82, 0.28);
+    --on-primary: #ffffff;
+
+    --green: #34d399;
+    --green-bg: #143a2b;
+    --green-soft: #122c22;
+    --green-border: #1f5c42;
+    --amber: #fbbf24;
+    --amber-soft: #33270f;
+    --amber-border: #6b4e18;
+    --amber-text: #fcd34d;
+    --blue: #60a5fa;
+    --blue-soft: #16263d;
+    --blue-border: #26436b;
+    --purple: #a78bfa;
+    --purple-hover: #8b5cf6;
+    --purple-soft: #292040;
+    --purple-border: #453569;
+    --slate: #94a3b8;
+    --slate-soft: #272c36;
+    --slate-border: #363c48;
+    --qb1-fg: #60a5fa; --qb1-bg: #16263d; --qb1-bd: #26436b;
+    --qb2-fg: #c4b5fd; --qb2-bg: #292040; --qb2-bd: #453569;
+    --qb3-fg: #fdba74; --qb3-bg: #3a2415; --qb3-bd: #5c3a20;
+
+    --text: #eceef3;
+    --text-sub: #a6adbb;
+    --text-dim: #7b8393;
+
+    --hero-bg: linear-gradient(100deg, #0f1015 0%, #2a1119 48%, #6e1226 100%);
+    --hero-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+    --hero-text: #ffffff;
+    --hero-sub: #d6c7cb;
+    --hero-stat-lbl: #cbbcc0;
+    --hero-pill-bg: rgba(255,255,255,0.10);
+    --hero-pill-border: rgba(255,255,255,0.18);
+    --hero-pill-text: #f3e7ea;
+    --hero-ver-bg: rgba(255,255,255,0.14);
+    --hero-ver-border: rgba(255,255,255,0.22);
+    --hero-stat-bg: rgba(255,255,255,0.07);
+    --hero-stat-border: rgba(255,255,255,0.12);
+    --hero-dot: #f87171;
+
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6adbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    --fab-shadow: 0 6px 20px rgba(139, 92, 246, 0.45);
+    --theme-btn-bg: #22252e;
+    --theme-btn-active-bg: #3a1c26;
+    --theme-btn-active-text: #f87171;
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg-page);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+  /* ============================================================
+     Layout shell
+     ============================================================ */
+  .app { max-width: 1440px; margin: 0 auto; padding: 18px 22px 60px; }
+
+  /* 1. 简洁顶栏 */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 10px 14px 10px 18px;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .topbar-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .topbar-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 1px; }
+  .topbar-sub b { color: var(--primary); font-weight: 600; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  /* 黑天 / 白天 分段切换控件 */
+  .theme-switch {
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 3px; border-radius: 9px;
+    background: var(--theme-btn-bg); border: 1px solid var(--border);
+  }
+  .theme-switch button {
+    border: none; background: transparent; color: var(--text-sub);
+    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    transition: background .15s ease, color .15s ease;
+  }
+  .theme-switch button:hover { color: var(--text); }
+  .theme-switch button.active {
+    background: var(--theme-btn-active-bg); color: var(--theme-btn-active-text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.10);
+  }
+
+  /* ============================================================
+     2. 酒红渐变横幅
+     ============================================================ */
+  .hero {
+    margin-top: 14px;
+    border-radius: var(--radius-lg);
+    background: var(--hero-bg);
+    color: var(--hero-text);
+    padding: 22px 26px 24px;
+    box-shadow: var(--hero-shadow);
+  }
+  .hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .hero-brand { display: flex; align-items: center; gap: 14px; }
+  .hero-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hero-title { font-size: 21px; font-weight: 700; letter-spacing: .2px; }
+  .ver-pill {
+    font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--hero-ver-bg); border: 1px solid var(--hero-ver-border); color: var(--hero-text);
+    cursor: pointer; user-select: none;
+  }
+  .ver-pill:hover { filter: brightness(1.15); }
+  .ver-update-pill {
+    font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; cursor: pointer;
+    background: #fde68a; border: 1px solid #f59e0b; color: #92400e;
+    display: inline-flex; align-items: center; gap: 5px; animation: updPulse 2s infinite;
+  }
+  .ver-update-pill:hover { filter: brightness(0.97); }
+  @keyframes updPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); } }
+  .gh-card { background: var(--card-bg, rgba(127,127,127,.06)); border: 1px solid var(--line, rgba(127,127,127,.2)); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+  .gh-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .gh-row .input { flex: 1; min-width: 180px; }
+  .gh-status { font-size: 12.5px; margin: 8px 0 0; line-height: 1.6; }
+  .gh-status.ok { color: #16a34a; } .gh-status.update { color: #d97706; font-weight: 600; } .gh-status.err { color: #dc2626; }
+  .gh-notes { font-size: 12px; color: var(--muted, #888); white-space: pre-wrap; max-height: 130px; overflow: auto; margin-top: 6px; background: var(--card-bg, rgba(127,127,127,.06)); padding: 8px 10px; border-radius: 6px; }
+  .hero-sub { font-size: 12.5px; color: var(--hero-sub); margin-top: 4px; }
+  .hero-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+    background: var(--hero-pill-bg); border: 1px solid var(--hero-pill-border); color: var(--hero-pill-text);
+  }
+  .hero-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hero-dot); box-shadow: 0 0 8px var(--hero-dot); }
+  .hero-pill .run-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hero-sub); }
+
+  .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .hero-stat {
+    background: var(--hero-stat-bg); border: 1px solid var(--hero-stat-border);
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .hero-stat .val { font-size: 27px; font-weight: 700; line-height: 1.15; color: var(--hero-text); }
+  .hero-stat .lbl { font-size: 12px; color: var(--hero-stat-lbl); margin-top: 4px; }
+
+  /* ============================================================
+     Logo —— 内嵌干净版透明底 PNG（白圆角方块 + 红 Y + 三黑点）
+     .rs-logo 仅作尺寸/布局容器，不叠加第二层圆角/裁切/背景/阴影
+     ============================================================ */
+  .rs-logo {
+    width: 40px; height: 40px; flex: 0 0 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rs-logo img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.14));
+  }
+  .rs-logo.sm { width: 34px; height: 34px; flex-basis: 34px; }
+
+  /* ============================================================
+     通用按钮 / 胶囊
+     ============================================================ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text);
+    transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-soft); border-color: var(--border-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-primary {
+    background: var(--primary-btn); border-color: var(--primary-btn); color: var(--on-primary);
+    box-shadow: var(--primary-shadow);
+  }
+  .btn-primary:hover { background: var(--primary-btn-hover); border-color: var(--primary-btn-hover); }
+  .btn-outline { background: var(--bg-card); border-color: var(--primary); color: var(--primary); }
+  .btn-outline:hover { background: var(--primary-soft); }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-sub); }
+  .btn-ghost:hover { color: var(--text); background: var(--bg-soft); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-sub);
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.green { color: var(--green); background: var(--green-soft); border-color: var(--green-border); }
+  .pill.red { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); }
+  .pill.gray { color: var(--muted); background: var(--soft); border-color: var(--border); }
+
+  /* ============================================================
+     卡片通用
+     ============================================================ */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card-title .bar { width: 3px; height: 15px; border-radius: 2px; background: var(--primary); }
+  .card-desc { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  .card-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .muted { font-size: 11.5px; color: var(--text-dim); }
+
+  /* 3. 操作行 */
+  .action-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    margin-top: 14px; padding: 12px 16px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .action-row .desc { font-size: 12.5px; color: var(--text-sub); }
+  .action-row .desc b { color: var(--text); }
+  .action-row .btns { display: flex; gap: 9px; flex-wrap: wrap; }
+
+  /* 4. 中部两栏卡片 */
+  .info-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .chain { padding: 16px 18px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chain-node {
+    display: flex; align-items: center; gap: 9px; padding: 8px 11px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); min-width: 0;
+  }
+  .chain-node .node-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .chain-node .node-sub { font-size: 10.5px; color: var(--text-sub); margin-top: 1px; }
+  .chain-arrow {
+    display: flex; flex-direction: column; align-items: center; color: var(--primary);
+    font-size: 10.5px; font-weight: 700; gap: 2px; padding: 0 1px;
+  }
+  .chain-arrow .line { display: flex; align-items: center; color: var(--primary); font-size: 18px; line-height: 1; }
+  .chain-meta { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: var(--text-sub); }
+  .chain-meta b { color: var(--text); font-weight: 600; }
+  .chain-meta .tag-mini {
+    display: inline-block; padding: 1px 7px; border-radius: 5px;
+    background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 11px;
+  }
+
+  .engine-list { padding: 8px 18px 14px; }
+  .engine-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 0; border-bottom: 1px solid var(--row-border);
+  }
+  .engine-row:last-child { border-bottom: none; }
+  .e-ok {
+    flex: 0 0 20px; height: 20px; border-radius: 50%;
+    background: var(--green-bg); color: var(--green);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .engine-name { flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--text); min-width: 128px; }
+  .engine-note { flex: 1; font-size: 11.5px; color: var(--text-sub); text-align: right; }
+
+  /* 5. 主体两栏 */
+  .main-grid { display: grid; grid-template-columns: minmax(0, 66fr) minmax(0, 34fr); gap: 14px; margin-top: 14px; align-items: start; }
+
+  .toolbar { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
+  .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { position: relative; flex: 1 1 240px; min-width: 190px; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
+  .input, .select {
+    width: 100%; height: 36px;
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); padding: 0 12px; color: var(--text); outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-wrap .input { padding-left: 34px; }
+  .input::placeholder { color: var(--text-dim); }
+  .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .select {
+    flex: 0 0 auto; min-width: 138px; padding-right: 28px; cursor: pointer; appearance: none;
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .select option { background: var(--bg-card); color: var(--text); }
+  .target-badge {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+    border-radius: var(--radius-sm); background: var(--primary-soft);
+    border: 1px solid var(--primary-border); color: var(--primary); font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .check-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .checks { display: flex; gap: 16px; flex-wrap: wrap; }
+  .check {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    font-size: 12px; color: var(--text-sub); user-select: none;
+  }
+  .check input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  .check:hover { color: var(--text); }
+  .stats { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 12px; color: var(--text-sub); }
+  .stats b { color: var(--text); font-weight: 700; }
+  .stats b.hl { color: var(--primary); }
+  .stats .sep { color: var(--border-strong); }
+  .refresh-time { display: inline-flex; align-items: center; gap: 5px; color: var(--text-dim); }
+  .refresh-time .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+  /* 6 列固定/弹性宽度：种子列吃满剩余空间，其余 5 列合计约 524px，常见宽度一屏完整显示 */
+  thead th:nth-child(1) { width: auto; }
+  thead th:nth-child(2) { width: 74px; }
+  thead th:nth-child(3) { width: 96px; }
+  thead th:nth-child(4) { width: 162px; }
+  thead th:nth-child(5) { width: 90px; }
+  thead th:nth-child(6) { width: 102px; }
+  thead th {
+    text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .3px;
+    color: var(--text-sub); padding: 10px 8px; background: var(--bg-soft);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  thead th:first-child, tbody td:first-child { padding-left: 14px; }
+  thead th:last-child, tbody td:last-child { padding-right: 14px; text-align: right; }
+  tbody tr { border-bottom: 1px solid var(--row-border); cursor: pointer; transition: background .12s ease; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody tr.selected { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+  tbody td { padding: 11px 8px; vertical-align: middle; }
+  .torrent-title {
+    font-size: 12.5px; font-weight: 600; color: var(--text);
+    width: 100%; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .torrent-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+  .torrent-sub .group { color: var(--text-sub); }
+  .size-cell { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow: hidden;
+    padding: 3px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-sub);
+  }
+  .tag .tdot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor; }
+  .tag.qb-1 { color: var(--qb1-fg); background: var(--qb1-bg); border-color: var(--qb1-bd); }
+  .tag.qb-2 { color: var(--qb2-fg); background: var(--qb2-bg); border-color: var(--qb2-bd); }
+  .tag.qb-3 { color: var(--qb3-fg); background: var(--qb3-bg); border-color: var(--qb3-bd); }
+  .tag.site { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-border); }
+  .tag.site.unlocated { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+  .tag.status-seeding { color: var(--green); background: var(--green-soft); border-color: var(--green-border); }
+  .tag.status-done { color: var(--slate); background: var(--slate-soft); border-color: var(--slate-border); }
+  .tag.status-transferred { color: var(--purple); background: var(--purple-soft); border-color: var(--purple-border); }
+  .tag.status-paused { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+  .tag.accent-soft { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); }
+
+  .btn-prep {
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--primary); background: var(--bg-card); color: var(--primary);
+    transition: background .15s ease, transform .12s ease;
+  }
+  .btn-prep:hover { background: var(--primary-btn); color: var(--on-primary); border-color: var(--primary-btn); }
+  .btn-prep:active { transform: translateY(1px); }
+  .btn-prep.blocked { color: var(--text-dim); background: var(--bg-soft); border-color: var(--border); cursor: not-allowed; }
+  .btn-prep.blocked:hover { background: var(--bg-soft); color: var(--text-dim); }
+  .empty-row td { text-align: center; padding: 44px 18px; color: var(--text-dim); font-size: 13px; }
+  .table-foot {
+    padding: 10px 18px; border-top: 1px solid var(--border); background: var(--bg-soft);
+    font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .table-foot b { color: var(--text-sub); }
+
+  /* 6. 转发工作台 */
+  .work-body { padding: 18px; }
+  .empty-state { text-align: center; padding: 12px 6px 4px; }
+  .empty-arrow {
+    width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 16px;
+    background: var(--primary-soft); border: 1px dashed var(--primary-border);
+    color: var(--primary); display: flex; align-items: center; justify-content: center;
+  }
+  .empty-title { font-size: 15px; font-weight: 700; margin-bottom: 7px; }
+  .empty-desc { font-size: 12px; color: var(--text-sub); line-height: 1.7; max-width: 360px; margin: 0 auto 20px; }
+  .empty-desc b { color: var(--primary); font-weight: 600; }
+  .steps { text-align: left; display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+  .step-item { display: flex; gap: 11px; align-items: flex-start; }
+  .step-num {
+    flex: 0 0 22px; height: 22px; border-radius: 7px;
+    background: var(--primary-soft); border: 1px solid var(--primary-border);
+    color: var(--primary); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .step-text { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+  .step-text b { color: var(--text); font-weight: 600; }
+  .notice {
+    display: flex; gap: 10px; align-items: flex-start; text-align: left;
+    padding: 11px 13px; border-radius: var(--radius-sm);
+    background: var(--amber-soft); border: 1px solid var(--amber-border);
+    font-size: 12px; color: var(--amber-text); line-height: 1.6;
+  }
+  .notice .n-ico { color: var(--amber); flex: 0 0 auto; font-size: 14px; line-height: 1.4; }
+  .notice b { color: var(--amber); }
+  .notice code { font-family: var(--font-mono); color: var(--amber); }
+
+  .notice.demo-note {
+    background: var(--blue-soft); border-color: var(--blue-border); color: var(--text-sub);
+  }
+  .notice.demo-note .n-ico { color: var(--blue); }
+  .notice.demo-note b { color: var(--blue); }
+  .notice.demo-note code { color: var(--blue); }
+
+  .detail-card {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 16px;
+  }
+  .detail-title { font-size: 13px; font-weight: 700; line-height: 1.45; word-break: break-word; }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+    color: var(--text-sub); margin: 16px 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-label .badge-ok { color: var(--green); font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .checklist {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+  }
+  .check-item { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--text-sub); }
+  .check-item .c-ico {
+    flex: 0 0 18px; height: 18px; border-radius: 50%;
+    background: var(--green-bg); color: var(--green);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  }
+  .check-item .c-ico.warn { background: var(--amber-soft); color: var(--amber); }
+  .check-item b { color: var(--text); font-weight: 600; }
+  .action-bar { margin-top: 18px; display: flex; gap: 10px; }
+  .btn-big { flex: 1; height: 42px; font-size: 14px; font-weight: 700; border-radius: 9px; }
+  .detail-url-box { display: flex; flex-direction: column; gap: 8px; }
+  .detail-url-input {
+    width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px;
+    border: 1px solid var(--border-strong); border-radius: 7px;
+    background: var(--bg-input); color: var(--text); font-size: 12px; font-family: inherit;
+  }
+  .detail-url-input:focus { outline: none; border-color: var(--accent, #b91c1c); }
+  .hint-line { font-size: 11px; color: var(--text-dim); margin-top: 10px; text-align: center; }
+  .action-bar-row { display: flex; gap: 10px; margin-top: 14px; }
+  .action-bar-row .btn { flex: 1; }
+
+  /* 真实模式「一键转发」清爽卡片 */
+  .quick-forward { display: flex; flex-direction: column; gap: 12px; }
+  .quick-label { font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--green); }
+  .quick-title { font-size: 13.5px; font-weight: 700; line-height: 1.5; word-break: break-word; }
+  .quick-meta { display: flex; flex-wrap: wrap; gap: 7px; }
+  .quick-field-label { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+  .quick-btn { height: 46px; font-size: 15px; font-weight: 700; border-radius: 9px; }
+  .quick-tip { font-size: 11.5px; line-height: 1.6; color: var(--text-sub); text-align: center; }
+  .quick-status { font-size: 11px; line-height: 1.55; padding: 8px 10px; border-radius: 7px; }
+  .quick-status.ok { background: var(--green-bg); color: var(--green); }
+  .quick-status.warn { background: var(--amber-soft); color: var(--amber-text); }
+
+  .flow { display: flex; flex-direction: column; gap: 8px; }
+  .flow-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-soft); border: 1px solid var(--border);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .flow-step.active { border-color: var(--primary-border); background: var(--primary-soft); }
+  .flow-step.done { border-color: var(--green-border); background: var(--green-soft); }
+  .flow-icon {
+    flex: 0 0 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-dim);
+  }
+  .flow-step.active .flow-icon { color: var(--primary); border-color: var(--primary-border); background: var(--bg-card); }
+  .flow-step.done .flow-icon { color: var(--green); border-color: var(--green-border); background: var(--green-bg); }
+  .flow-name { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+  .flow-step.active .flow-name, .flow-step.done .flow-name { color: var(--text); }
+  .flow-state { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+  .flow-step.active .flow-state { color: var(--primary); }
+  .flow-step.done .flow-state { color: var(--green); }
+
+  .spinner {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid var(--primary-ring); border-top-color: var(--primary);
+    animation: spin .7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .log-box {
+    margin-top: 14px; background: var(--log-bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 11px 12px;
+    font-family: var(--font-mono); font-size: 11.5px; line-height: 1.75;
+    color: var(--text-sub); max-height: 190px; overflow-y: auto;
+  }
+  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line .ok { color: var(--green); }
+  .log-line .info { color: var(--primary); }
+  .log-line .warn { color: var(--amber); }
+  .log-cursor { display: inline-block; width: 6px; height: 12px; background: var(--primary); vertical-align: -2px; animation: blink .8s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .success-banner {
+    margin-top: 14px; padding: 13px 14px; border-radius: var(--radius);
+    background: var(--green-soft); border: 1px solid var(--green-border);
+    display: flex; align-items: flex-start; gap: 11px;
+  }
+  .success-banner .s-ico {
+    flex: 0 0 26px; height: 26px; border-radius: 50%;
+    background: var(--green-bg); color: var(--green); font-weight: 900;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .success-title { font-size: 13.5px; font-weight: 700; color: var(--green); }
+  .success-desc { font-size: 12px; color: var(--text-sub); margin-top: 3px; line-height: 1.6; }
+
+  /* 7. 本轮明细 */
+  .detail-log-card { margin-top: 14px; }
+  .detail-log-body { padding: 14px 18px; }
+  .detail-log-empty {
+    text-align: center; padding: 22px 12px; color: var(--text-dim); font-size: 12.5px;
+    background: var(--bg-soft); border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  }
+  .detail-log-list { display: flex; flex-direction: column; gap: 7px; }
+  .detail-log-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft);
+    font-size: 12px; color: var(--text-sub);
+  }
+  .detail-log-row .idx {
+    flex: 0 0 22px; height: 22px; border-radius: 6px; background: var(--primary-soft);
+    color: var(--primary); font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-log-row .txt { flex: 1; }
+  .detail-log-row .lv { font-size: 11px; font-weight: 600; flex: 0 0 auto; }
+  .detail-log-row .lv.ok { color: var(--green); }
+  .detail-log-row .lv.info { color: var(--primary); }
+  .detail-log-row .lv.warn { color: var(--amber); }
+
+  .foot {
+    margin-top: 16px; padding: 11px 16px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg-card);
+    font-size: 11.5px; color: var(--text-dim);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .foot b { color: var(--text-sub); font-weight: 600; }
+  .foot code { font-family: var(--font-mono); color: var(--primary); font-size: 11px; }
+
+  /* 8. 右下紫色设置球 */
+  .fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 90;
+    width: 48px; height: 48px; border-radius: 50%; border: none;
+    background: var(--purple); color: var(--on-primary);
+    box-shadow: var(--fab-shadow);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .fab:hover { transform: rotate(30deg) scale(1.06); background: var(--purple-hover); }
+  .fab:active { transform: scale(.96); }
+
+  /* 模态框 */
+  .modal-mask {
+    position: fixed; inset: 0; background: var(--mask-bg); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float); animation: pop .18s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+  .modal-title .m-ico { color: var(--purple); }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text-sub); font-size: 16px; line-height: 1;
+  }
+  .modal-close:hover { background: var(--bg-soft); color: var(--text); }
+  .modal-body { padding: 18px 20px; font-size: 12.5px; color: var(--text-sub); line-height: 1.7; }
+  .modal-body h4 { color: var(--text); font-size: 13px; margin: 16px 0 6px; }
+  .modal-body h4:first-child { margin-top: 0; }
+  .modal-body ul { margin: 6px 0; padding-left: 18px; }
+  .modal-body li { margin: 4px 0; }
+  .modal-body b { color: var(--text); }
+  .modal-body code { font-family: var(--font-mono); color: var(--primary); background: var(--primary-soft); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+  .modal-note {
+    margin-top: 14px; padding: 11px 13px; border-radius: var(--radius-sm);
+    background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text);
+  }
+  .modal-note b { color: var(--amber); }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  /* 设置模态框 */
+  .set-status {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-soft); border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-sub); margin-bottom: 14px;
+  }
+  .set-status .s-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
+  .set-status .s-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .set-status .s-dot.off { background: var(--amber); }
+  .qb-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg-soft); padding: 12px; margin-bottom: 10px;
+  }
+  .qb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .qb-card-head b { font-size: 12.5px; color: var(--text); }
+  .qb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .qb-field { display: flex; flex-direction: column; gap: 3px; }
+  .qb-field label { font-size: 11px; color: var(--text-dim); }
+  .qb-field .input { height: 32px; font-size: 12px; }
+  .qb-card-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .qb-test-result { font-size: 11.5px; color: var(--text-sub); }
+  .qb-test-result.ok { color: var(--green); }
+  .qb-test-result.err { color: var(--amber); }
+  .set-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--primary);
+    text-decoration: none; padding: 6px 10px; border-radius: 7px;
+    border: 1px solid var(--primary-border); background: var(--primary-soft);
+  }
+  .set-link:hover { background: var(--primary); color: var(--on-primary); }
+  /* 网络 / 代理区块 */
+  .proxy-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg-soft); padding: 12px; margin-bottom: 10px;
+  }
+  .proxy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .proxy-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .proxy-toggle input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+  .proxy-field { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+  .proxy-field label { font-size: 11px; color: var(--text-dim); }
+  .proxy-field .input { height: 32px; font-size: 12px; }
+  .proxy-note { font-size: 11px; color: var(--text-sub); line-height: 1.55; margin: 10px 0 0; }
+  .proxy-save-result { font-size: 11.5px; color: var(--green); }
+  .proxy-save-result.err { color: var(--amber); }
+  @media (max-width: 680px) { .qb-grid { grid-template-columns: 1fr; } }
+
+  .toast {
+    position: fixed; right: 82px; bottom: 26px; z-index: 200;
+    background: var(--bg-card); border: 1px solid var(--primary-border); color: var(--text);
+    padding: 10px 15px; border-radius: var(--radius-sm); box-shadow: var(--shadow-float);
+    font-size: 12.5px; display: flex; align-items: center; gap: 9px;
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  .spin-once { animation: spin .6s linear; }
+
+  @media (max-width: 1080px) {
+    .main-grid, .info-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .app { padding: 12px 12px 72px; }
+    .hero { padding: 18px 16px; }
+    .hero-title { font-size: 18px; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hero-stat .val { font-size: 23px; }
+    .card-head, .toolbar, .work-body { padding-left: 14px; padding-right: 14px; }
+    .select { min-width: 120px; }
+    .engine-name { min-width: 110px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 1. 简洁顶栏 ============ -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="rs-logo" data-logo aria-label="Rousi Pro Logo"><img alt="Rousi Pro Logo" /></span>
+      <div>
+        <div class="topbar-title">Rousi Pro 转种工具</div>
+        <div class="topbar-sub">跨 <b>qB</b> → <b>rousi.pro</b> → 转种工具</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-switch" id="themeSwitch" role="group" aria-label="黑天/白天主题切换">
+        <button type="button" data-set-theme="light" class="active" id="btnThemeLight">☀ 白天</button>
+        <button type="button" data-set-theme="dark" id="btnThemeDark">☾ 黑天</button>
+      </div>
+      <button class="btn btn-outline" id="btnSettings">⚙ 设置</button>
+      <button class="btn btn-outline" id="btnBridge">安装/更新浏览器桥</button>
+    </div>
+  </header>
+
+  <!-- ============ 2. 酒红渐变横幅 ============ -->
+  <section class="hero">
+    <div class="hero-head">
+      <div class="hero-brand">
+        <span class="rs-logo" data-logo aria-label="Rousi Pro Logo"><img alt="Rousi Pro Logo" /></span>
+        <div>
+          <div class="hero-title-row">
+            <span class="hero-title">Rousi Pro 转种工具</span>
+            <span class="ver-pill" id="verPill" title="点击查看版本 / 检查更新">v1.0.0</span>
+            <span class="ver-update-pill" id="verUpdatePill" style="display:none;" title="点击立即更新"></span>
+          </div>
+          <div class="hero-sub">qB 选种 · 自动抓源页 · rousi.pro 自动填表</div>
+        </div>
+      </div>
+      <div class="hero-status">
+        <span class="hero-pill" id="pillDemo"><span class="dot"></span>演示模式</span>
+        <span class="hero-pill" id="pillReal" style="display:none;"><span class="dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span>真实模式</span>
+        <span class="hero-pill"><span class="run-dot"></span>上次运行 <span id="lastRun">--</span></span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val num" id="heroT">12</div><div class="lbl">种子总数</div></div>
+      <div class="hero-stat"><div class="val num" id="heroTransferable">9</div><div class="lbl">可转发</div></div>
+      <div class="hero-stat"><div class="val num" id="heroTransferred">0</div><div class="lbl">已转发</div></div>
+      <div class="hero-stat"><div class="val num" id="heroFailed">0</div><div class="lbl">失败待重试</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 操作行 ============ -->
+  <div class="action-row">
+    <div class="desc">选择 qB 种子，点「转发此种 →」即可<b>一步打开填好全表的 rousi.pro 发布页</b>，核对后手动发布</div>
+    <div class="btns">
+      <button class="btn btn-outline" id="btnRecheck"><span id="recheckIco">↻</span> 重新检测</button>
+      <button class="btn btn-primary" id="btnRunRound">▶ 立即转发一轮</button>
+    </div>
+  </div>
+
+  <!-- ============ 4. 中部两栏卡片 ============ -->
+  <div class="info-grid">
+    <!-- 转发链路 -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="bar"></span>转发链路</div>
+        <div class="card-head-right"><span class="pill green" id="chainOnlinePill"><span class="dot"></span>0 台在线</span></div>
+      </div>
+      <div class="chain">
+        <div class="chain-node">
+          <div>
+            <div class="node-name">qB 种子</div>
+            <div class="node-sub">选种 · 基础预检</div>
+          </div>
+        </div>
+        <div class="chain-arrow"><span>源站定位</span><span class="line">→</span></div>
+        <div class="chain-node">
+          <div>
+            <div class="node-name">自动抓源页</div>
+            <div class="node-sub">标题/简介/MediaInfo/截图</div>
+          </div>
+        </div>
+        <div class="chain-arrow"><span class="line">→</span></div>
+        <div class="chain-node">
+          <span class="rs-logo sm" data-logo aria-label="Rousi Pro Logo"><img alt="Rousi Pro Logo" /></span>
+          <div>
+            <div class="node-name">rousi.pro 发布</div>
+            <div class="node-sub">自动填表 + 截图注入</div>
+          </div>
+        </div>
+      </div>
+      <div class="chain-meta">
+        <div>转发目标：<span class="tag-mini">rousi.pro（固定）</span></div>
+        <div>在线 qB：<b id="chainQbList">未配置</b></div>
+      </div>
+    </section>
+
+    <!-- 转发引擎状态 -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="bar"></span>转发引擎状态</div>
+        <div class="card-head-right">
+          <span class="pill green"><span class="dot"></span>4 项就绪</span>
+          <span class="muted">最近检测 <span id="recheckTime">刚刚</span></span>
+        </div>
+      </div>
+      <div class="engine-list">
+        <div class="engine-row"><span class="e-ok">✓</span><span class="engine-name">新桥自行抓取填表</span><span class="engine-note">已就绪 · 自行抓标题/简介/截图/MediaInfo 并填表</span></div>
+        <div class="engine-row"><span class="e-ok">✓</span><span class="engine-name">浏览器桥</span><span class="engine-note">127.0.0.1 本地通信</span></div>
+        <div class="engine-row"><span class="e-ok">✓</span><span class="engine-name">截图注入模块</span><span class="engine-note">简介图片自动下载注入</span></div>
+        <div class="engine-row"><span class="e-ok">✓</span><span class="engine-name">目标站 rousi.pro</span><span class="engine-note">发布页可达</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ 5. 主体：qBittorrent 种子 + 转发工作台 ============ -->
+  <div class="main-grid">
+    <!-- 左侧主面板 -->
+    <section class="card" aria-label="qBittorrent 种子列表">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="bar"></span>qBittorrent 种子</div>
+          <div class="card-desc">选择要转发的种子。先做基础预检，能定位源站详情页的种子；所有对外请求按需触发</div>
+        </div>
+        <button class="btn btn-primary" id="btnRefresh"><span id="refreshIco">↻</span> 刷新 qB</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" id="searchInput" type="text" placeholder="搜索标题、分类、标签或来源站..." autocomplete="off" />
+          </div>
+          <select class="select" id="qbFilter" aria-label="qB 来源筛选">
+            <option value="all">全部 qB</option>
+          </select>
+          <select class="select" id="siteFilter" aria-label="识别源站筛选">
+            <option value="all">全部源站</option>
+            <option value="M-Team">M-Team</option>
+            <option value="青蛙 QingWa">青蛙 QingWa</option>
+            <option value="织梦 ZMPT">织梦 ZMPT</option>
+            <option value="猫站 PeterClub">猫站 PeterClub</option>
+            <option value="HHClub">HHClub</option>
+            <option value="UBits">UBits</option>
+            <option value="家园">家园</option>
+            <option value="人人">人人</option>
+          </select>
+          <span class="target-badge" title="本转种工具专属目标站，不可切换">🎯 rousi.pro</span>
+        </div>
+        <div class="check-row">
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="onlyTransferable" />只有可转发</label>
+            <label class="check"><input type="checkbox" id="onlyActive" />只有已完成/做种中</label>
+          </div>
+          <div class="stats">
+            <span>共 <b class="num" id="statTotal">0</b> 个种子，其中 <b class="num hl" id="statTransfer">0</b> 个可转发</span>
+            <span class="sep">|</span>
+            <span class="refresh-time"><span class="dot"></span>qB 清单更新于 <span id="refreshTime">刚刚</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice demo-note" id="demoNote" style="display:none;margin:0 0 10px"></div>
+
+      <div class="notice qb-warn" id="portMismatchNote" style="display:none;margin:0 0 10px"></div>
+
+      <div class="notice qb-warn" id="qbWarn" style="display:none;margin:0 0 10px"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>种子</th>
+              <th>体积</th>
+              <th>来源 qB</th>
+              <th>识别源站</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="torrentBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span>点击任意行查看详情并驱动右侧工作台 · 点「准备转发」直接进入流程</span>
+        <span>当前筛选结果 <b class="num" id="shownCount">0</b> 条</span>
+      </div>
+    </section>
+
+    <!-- 右侧面板 -->
+    <section class="card" aria-label="转发工作台">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="bar"></span>转发工作台</div>
+          <div class="card-desc">选种 → 粘贴详情页链接 → 一键打开填好全表的 rousi.pro</div>
+        </div>
+        <span class="pill red">rousi.pro</span>
+      </div>
+      <div class="work-body" id="workBody"></div>
+    </section>
+  </div>
+
+  <!-- ============ 7. 本轮明细 ============ -->
+  <section class="card detail-log-card" aria-label="本轮明细">
+    <div class="card-head">
+      <div class="card-title"><span class="bar"></span>本轮明细</div>
+      <div class="card-head-right"><span class="muted" id="detailLogMeta">尚未运行</span></div>
+    </div>
+    <div class="detail-log-body" id="detailLogBody"></div>
+  </section>
+
+  <!-- 底部标识 -->
+  <footer class="foot">
+    <span id="footModeDesc"><b>演示模式 · 模拟数据</b>：本页为界面与交互原型，数据来自本地 <code>SEED_TORRENTS</code>，不连接真实 qB / 源站 / rousi.pro。</span>
+    <span id="footApiDesc">对接预留：<code>fetchQbTorrents()</code> · <code>runPreflight()</code> · <code>invokeBrowserBridge()</code> · <code>addTorrentBackToQb()</code></span>
+  </footer>
+</div>
+
+<!-- 右下紫色圆形设置球 -->
+<button class="fab" id="btnFabSettings" title="浏览器桥" aria-label="浏览器桥">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+
+<!-- 浏览器桥说明模态框 -->
+<div class="modal-mask" id="bridgeModal" role="dialog" aria-modal="true" aria-labelledby="bridgeTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="bridgeTitle"><span class="m-ico">🧩</span>安装 / 更新浏览器桥</div>
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p>浏览器桥是一段安装在 <b>Tampermonkey（油猴）</b> 中的用户脚本，负责把「转种工具」的指令交给浏览器，完成源站详情页读取、rousi.pro 自动填表与截图注入。</p>
+      <h4>它做什么</h4>
+      <ul>
+        <li>在 <code>127.0.0.1</code> 本地端口与转种工具通信，接收「后台抓详情页 / 自动填表」等指令。</li>
+        <li>复用你已登录的源站与 rousi.pro 会话，后台抓取详情页字段（含中文副标题）、注入截图、生成发布草稿。</li>
+        <li>发布由<b>你本人核对后手动提交</b>，脚本不会替你点最终发布。</li>
+      </ul>
+      <h4>安全边界</h4>
+      <ul>
+        <li>只监听 <code>127.0.0.1</code>（本机回环），<b>不访问外网中继、不上传账号或 Cookie</b>。</li>
+        <li>不读取其它无关站点数据；所有对外请求仅在点击「转发此种 →」后按需触发。</li>
+        <li>开源可审查，更新时会提示脚本变更内容。</li>
+      </ul>
+      <div class="modal-note">
+        <b>本地服务模式：</b>启动 <code>启动.bat</code> 后，可从下方下载浏览器桥脚本，在 Tampermonkey 中安装；桥只与 <code>127.0.0.1</code> 本地服务通信，不上传账号。若未启动本地服务，则本页处于演示模式，按钮仅作交互反馈。
+      </div>
+      <h4>安装浏览器桥</h4>
+      <p><a class="set-link" id="bridgeDownloadLink" data-bridge-link href="/rousi-bridge.user.js" target="_blank">⬇ 下载 / 安装 rousi-bridge.user.js</a>　<span class="muted" id="bridgeOnlineText">桥状态：未检测</span></p>
+      <p>无需安装任何旧转种脚本，只需在浏览器登录源站与 rousi.pro；1.4.0 新桥会后台抓取详情页、一步填全表（含中文副标题）并从 qB 自动载入种子文件。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel">关闭</button>
+      <button class="btn btn-primary" id="btnMockInstall">我已知晓</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置模态框 -->
+<div class="modal-mask" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <div class="modal-title" id="settingsTitle"><span class="m-ico">⚙</span>设置 · qB 实例与浏览器桥</div>
+      <button class="modal-close" id="settingsClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="set-status" id="serverStatus">
+        <span class="s-dot off" id="serverDot"></span>
+        <span id="serverStatusText">未检测到本地服务（演示模式）</span>
+      </div>
+      <h4>qBittorrent 实例</h4>
+      <div id="qbList"></div>
+      <div class="qb-card-actions" style="margin-bottom:16px;">
+        <button class="btn btn-outline btn-sm" id="btnAddQb">+ 添加 qB 实例</button>
+      </div>
+      <h4>网络 / 代理</h4>
+      <div class="proxy-card">
+        <div class="proxy-row">
+          <label class="proxy-toggle"><input type="checkbox" id="proxyEnabled" /> 启用代理（默认关闭）</label>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSaveProxy">保存代理设置</button>
+        </div>
+        <div class="proxy-field">
+          <label for="proxyUrl">代理地址（HTTP / SOCKS5）</label>
+          <input class="input" id="proxyUrl" value="http://127.0.0.1:7897" placeholder="http://127.0.0.1:7897" />
+        </div>
+        <p class="proxy-note">本地服务与 qB 直连，无需代理；仅当源站或 rousi.pro 需要代理时开启。若开启代理，请在你使用的代理软件里把 127.0.0.1 加入绕过名单，否则本地页面会连不上。</p>
+        <div class="proxy-save-result" id="proxySaveResult"></div>
+      </div>
+      <h4>本地服务与浏览器桥</h4>
+      <p style="margin:6px 0;">桥在线状态：<span id="settingsBridgeStatus">未检测</span>　·　<a class="set-link" data-bridge-link href="/rousi-bridge.user.js" target="_blank">⬇ 下载浏览器桥脚本</a></p>
+      <p class="muted" style="margin:6px 0 0;">提示：安装桥脚本后，在浏览器登录源站与 rousi.pro；新桥会自行抓详情页全量数据并填表，无需旧转种内核。</p>
+      <h4>GitHub 更新</h4>
+      <div class="gh-card">
+        <p class="muted" style="margin:0 0 8px;">把工具发布到 GitHub 后，在这里填仓库地址，界面会自动提示新版本，可一键更新；浏览器桥也会按仓库地址自动检查更新。</p>
+        <div class="gh-row">
+          <input class="input" id="ghRepo" placeholder="owner/repo，例如 fandongfox/rousi-pro-transfer" />
+          <input class="input" id="ghBranch" style="max-width:120px;" placeholder="main" value="main" />
+          <button type="button" class="btn btn-outline btn-sm" id="btnSaveGh">保存仓库</button>
+        </div>
+        <div class="gh-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnCheckUpdate">🔍 检查更新</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdate" style="display:none;">⬆ 立即更新并重启</button>
+        </div>
+        <p class="gh-status" id="ghStatus">未配置仓库</p>
+        <div class="gh-notes" id="ghNotes" style="display:none;"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="settingsCancel">取消</button>
+      <button class="btn btn-primary" id="btnSaveConfig">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="t-dot"></span><span id="toastMsg"></span></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     0. Logo —— 直接内嵌原图 base64（白底圆角方块 + 红 Y + 三黑点，50×49 PNG）
+        所有槽位统一使用同一 data URI，零外部请求
+     ============================================================ */
+  const LOGO_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAskklEQVR4nO19SW8kW3beiYjMJJkci2RNr97g15Lh3yDADdmGBdkW+hlaaqm1eqedBQMCDGshQCu31lpqZwHdsNqAAMOCG5D+Qw/vvZoHksV5yMyIML5zzxd5GIxMJovJoYr3EIFM5hAZEfeLM37n3qQsS5myJCKSicjAvbYoIrMi8iciMiMiHfc8ys3LiYj8tYj03PNjEdlzn2mJSC4iUwVMMkUAAnSFO8AFEfkdEfldEfljEZkXkeVp/ViUK5UdETkQkb8RkX8UkX8SkX2nYFID460AYGJ3R9/+XxeRH9u2Vvusv4PwnSi3RwY1C+ZlU0R+YtuGvda275Q3CcDM3Qm/JyJ/alpvyV4r7f3MnVyU2y+lPXLsOG67pg3/SkT+oQED1wpAHFRpWg7a7r86oA1qBx7l45bSQEarhef/zTTipsPCtQAQwCrN3/uR+Qlr7sDgH0TgfZpS2rhT0Wyaf/8zN+75VQKQ6haPf2cAFPP/cHdE4N0NKc3KwQ8UA+AfOmxMDEKgdlJp247/vYj83MDHqBfvRfDdHUlszL0l/LlhI3fAnJoGbJuW+09O3eIOiJFsFHFYIBj/3mHm0hrQg++n9loEXxQvLZfG+alhpT+JJjxPA9bBl3yA6Y5yd6SwR4Dqm0k04TggZfbFP4jgizKhEE+JKaw/MAzVE9vnakCq1H8tIv83ar4ol9CE/0ZEflEz02M1IM0svvAXrsYbzW6USSV1+cK/cMHqmUxJE6gY4f5PEflhLQMeJcqkQvbMDw1Lgya81V9gEvEbC6dZUosS5UOEtLwfGaY8L+CMD5jYtiIiz4y/B4mmN8o0/EHwC78QkW3zDcs6uJhIBLFgztV1o0S5jJA7OGfYKrxLRw1I04uo93+b9oukgijTEpbsoAX/g0XFijmv4UCT/+/GXIbE2m6UaQmxNG8Y61RvlGVJLheYzC9c+SQCMMo0hcEGEtNPjFmdpKYKM7PPNMURfFGmLeQKeqxl3gd8KyKrhtQIwChXIcTWlog88D7gv7XWyaj9olyHFlw0zFWR7n803485myhRrkoKwxowl8AEIzL5pYg8juY3yjWa4Vci8i+hAbsu9RIlynUJMNdNLSJZtJpdDD6iXLUkhjVg7sepJQUj8KJctwBzHQIwSpSbkA6CEMyGFEEY5SakBwBOfX62KFEmlUi3inKjEgEY5UYlAjDKjUpsNrqonOcyJzGjdRGJALyIVJ0Mk8RtScyuTiDRBF9EJlZuEXyTStSAFxXtHWQDYZTLSgTgOb4ejW1yhs9xDm+3yVeM/uEZiQAcBx48ms9X1qdBVjCVkhBUdcBVviLNsX0/gvCURAA2igeL03QKKnvtDOBq4KpAFzXfOImluHNkZLxrAExKp+WidruwRA14SoPJGb8uGQPKsqAmDNovySYMTKg9kxjI3G0AlvDtzrwoSQPsSv+dwUA3yQspcwNumkjSatl2znxONNdlBOLdBuAICbAMMMRz1XQAXa9vWy88GggVTFkmabslMjMj6Wxb0k5HBGDM4gwn4yQC8JS4SLcopMhzBVtx0pfy6EiKgyMpD4+kPD6W4vhEyn7fAJiKtDJJZzqSzM1JOj8nWXdOku6cpLMzknTaqhkltbw/HiML7o4CcJTZc/+XCry+FEfHUuztS76zL8XOjhTbu1Ls7ktxcCDF4ZEUvQDAJMtE2i0FWzo/L+nSgrRWliRdWZZsZUmyxQVJ5mYlAUDxWf5eyXSPOpTD1++Qb3j3AEgNp1bWvD2fdIZfd9JTbZe/35HBuw0ZvN2U/O2G5O82Jd/akWJ/T98vej2RojQAtiWdm5F0YUGye8vSWl+V1sP7kj26L+37qwrGtJyXdHbWzHLtmO6oP3i3AFiOGGg+L8qg+fYPFXz91+9k8Pyl9J+/ksHL1zJ4807yje0AQJhiaEAxALbakkADLsxLtroirQfr0t7ZlfbxsfqPLfMVFXzpzDCBnZgm9MnvOwTCuwVACAIK6L2mQHUwkAK+3s6eDN5tyuDFa+l/91x63z+XwYtXMnj7TjVgeXAYfMBBriW5BD5d1hLptCTtzkn2fluK3T31FcuisNJxIkm7rVsGfxBbcneANkruDgChWaq8XfP7GnDsHchgY0sGL99I/+kL6X/7TPrfP5f81RsZvH8vxe6BFCcBfKX5bUlq5IQskeJgX0Gs4EOUDOABoEkqSacjyWwnBCvQhImZ4juMw7sBQGfeQr75rJlDb1Z5fCL59q4M3m7IAGYXAHz6QjVhsbEpxb6BryisNgxzammbIg/aLrf0DCLkEgFKqiYaUXDanZVsfk4KBCTtTJI2mxFrgYe/ST5xLXk3AAihn8XSWf3tQa6aK9/Z1WBj8PqtasH8zVvJN7eCSe33FGSSADztkE5RF64Q6SMn2JcSQDw50RLdIE0kbbdlMDMr6dycZEsLGhUjSkbELDDJVb0Y2tDdGHcEhHcHgOME2q8/kOLwWP2/fPN9MMObW5JvI+rdD5qP87aj0gEAqh+HyNkWACrzasPn5SDV7yfzW5IuLUq2fk+yrTUNUor5uWCKW+1PGmDnyacPQB9hQhrqvZX/h7wfzCxyfbt7Gu3mR4dS9I6lkF74qOksjWLPkASxK7wI3zCX4rgn+f6hJNCqW9sKbAX32j1J5rsinRlJMHc8KiZuZ9qqjfQOnkPJNh3zJyKtOwU+HeazdHkttfX7mv8rj06kQABxcqJ5vmLQl6IYSFFNnViEYEb9PUuh5HnIH1a/BS8TnyukQE7x8Ejy3T0ZvN+RbHNbsq1tTdcks7OSwj+EKWeVRA/I1an1+adL8b9bPSFk0tcHUwkGeSAZKJjyUA0pCymTUrUQ+5HKqj4MIoJ9rgJfUpt2O1FwK5C1qnIgOUz89p5WWIpDi5QtKV6ZYlV9YyL2T0g+bQ14UTHNM2nT25kXVItZMIHARM2x1ZWR4D4+CXlG3U4sUi4tmBkRBX/i8lEDkCZv5PQ2dS1iplOpUySUUvO0kCrJQlVDqxWmKnWJFeq+RD8Pk1mZTc8JNFSiXaTUYARpnzJo1QFM/ImmerAJqiiD8Bnd1+kDD8epUbG9BM1KzXj6kxUhNriKH5et/mgBSNAVOlBjwOhygAo6/XwiadlSMOnnWaXQRPFM2PAcW4bPZZJoBBwAG0CYSKnAQU7QtJ5lBxU3Wnqz5DfMe99oXAZA9Td7Rueqym/2eWww6wx5sGvF6Gn+osG9apCqboGPCIQfLQApBFFVWz37gSF9nlFsvX0DGrHT1kRxutiVbGlR0yYgFqRzXSkPjkSOAIgiuJAVkB0r2iODILJouCQACT74g0cA4UngFea5JGnLteD5oMP7hk1UWZ6Z++5HJB8tAAm4kcBrEjW/NG2nzR4Sxmm3K+nykmRr96R1f02rIiUS0EcgFBRS9lEFyUUKsGACuaCsdc+F38Fjblsh0ssUeOr7oY4MOhcpXScnkvb7gUVt7oCeEXKEemA1//ATk48KgN68Xgh4FPptTT4j0iEold1bluzhfWkpSI5U+8F05nkh+V4h5eBYSulJmYMJUzlotYQC9j+oFgZS06s5xsMqHZMiJbOzI9nunmpbJbSCRe2OZxJJGtsG3H+3HLwfFQCnAsLwxeH+wk6DpZublWxlWdqPwHbuBT8NFY1BP1C1oM22kXLpWVVEdwaPUgGYNHKr8T2U53qSHxxJilrz5ntJljckvbco6fKiSHdOWvgCTP5MZ8qJ9wjAKwXihUGI/J1GnjCfp30nMJbh/8Ena8PE9kMfiCaa8TtpInmaaT6PZIOQwgMfMAQ1GuxoEJEF4FkEgVyhHB9LvrsvyeaWyHxX0oWu1oi1tIda8r2+lPNzkmQoz7nIlwJfFeSGNJNSo3QH9MaZGOTWy0elARmBUhABD8Dhs8c8z6tHCIOTNE11y7JMWniOR7BTYHbdPsFYAQAy5PAAVAQO8M+wHwBspiODblcKlNbgFwKgDIAIQAAXYOv3Nfen5ASLaLXefHAgg622iEbZbU37aFIbDOvtPckWuoHoAPCpy6BHFk4YZrrdCu/rY+jCU/cBgKTZPpPWub3S+pg1HcB2dHQkx8fHcnBwUD3v9/sVMLM0lVa7LZ1OR+bm5obb7KzMzM5KC4Pn/C0Mboo6LUwugIyaLMCKXo+VZWnd39DgBEBS6j4qGdB40Ewa+MJPzEW0+nEixclxIDLgs3kZHgFgC4ISHCd8w3db0lpelnRhLhAUkGvUfCQ0XqiwKODAup6bFUEZD4QGaFLQuwBo9pw0NjPfTp/w1gKwKa/nQXhycqKg29nZke3tbXn//r3s7u7q5kEIrTc7OyvdbleWlpZkZWVFNzxfWFhQMM4AdNAk/B3kBFUTrigAMMDZyopkD9eVTKCMmf0D7ZBDrVfLaeFgQxkP5hS15IND/Zw2Nu3ti6D0pgHJieTFdvge6sRbO5IvL0lvYT6AyTroKi6hJsezoDHBuEYdeXE+BEzYlpe0toxN2IVXB9ot9QtvFQDH5fP4HswrwQfQvXv3Tt6+favb1taWgvHw8FA/QwACZIuLi3Lv3j25f/++butr67K6tirLS0tSzs/rOhUwyxA12zBzGOisJQVaLZeXJXuwZkwZ1HGRTjlUUwytFhjXRQVAbd3cR+13V/L325JsYdvR/7USgqi435c+mp+2diXvQquFBHgKn5AaEIlw/I++Y2i5BeQpFzRd1Fq7J9mDdWmtr0m2tiIZNO/igqQ4FtxEZ5qfbp/cKgD6yoYHIpPN0GrQbnt7ewo2gO7ly5e6vXnzRjY3NxWAMMV1AELbra6uVpoSAD4+OZYBfLWikAWYWnS1aeUj1HXTTltK/D8zo/QpRKzl2rGUB0gkH4U8Hh4BQBw3AYjEMzXg9o7kG1uSgmU9N6dmtOorOQmVEQQ1RbslpZYDDXCVBmxV5cGUmnkRrZ9LUqyvSrazpzdE6/DQKivwf0tJu7huHSsp3l65VQAEEKjp/AaB5gP4ACAA7/Xr1/L8+XN59uyZvHr1Sl/De/v7+wo+gBXfQfAxMzOjJnhjY0M2NjcrEEJT9uGruch4ZjYEK6FGDCDAJLek7AT/SwZdkcVhWQ3ULWiyqiaMoGNQaOoGDBhlv2xsanoHfqT6cUmqWULZ3VVzrLlFpCcBlnSo8VhzDj0lOJxMj0HJrPNdKTbfaz5R+5X3gk+K32fxpNQSo2uIp9SnGb5Bk3xrAKhF+7JUMDBy9QJtBs0HTff06VP5/vvvdQMAAcY6+LwmhWltt9sKRNWSBkBoSsx+gGgYW7vT1oAFAKRUaQ517jH/C3yxjpSDGc3fZQAaTB8/id9VMkyuUTJ8wBymcnlJ/beQCA80rRLfhRaUcBMEyuFAZBC65lBr5gQh2l+C3z9sSbm/J0l7RorNbUne7wYAwidFxI6Pt2i+cV52E7tyHgmv/P8m+a63AoA+0BjFbOn1ehpwAGwA3q9+9Sv57rvvVAsCVAQfBrIOYl+2wz7wWWhT/Fan3Za5brcKVGZm5xSsdV9UI2KmgjjA0C5FJ/hcmrOD2glkB55LenSsQQMa0hXEllsER7A8OVZfsaJl+eqFbQEs0KgDTeWgbFcc4zNgbrcl3TuUUs1vXz+fzmJ6kFlJ4TZoqgcmvNYCWs3EcPPzF94KAI4TDAC0H8wl/DuY2hcvXijw8AhAQpsBfF4qpovtgxqRETIEGnF5eVnura7qI7b5+XmZ6XRUa1bDYr6divYAm48Gk1kOa7h10Vwy0iYAqiRqqpWUuhui4mJvT1L0m4Cg0LMatXbaDX+j8i3DiRgRFv8XkvQQAIVco2o7lBJ1ShBMB9KVYr4rGYIbdN/VS3u6S6SPbtZHvFEAeoDQ34PWovYh+Bh4wMzCj0Pkiw2BSBP4+F1qQoKPggAEWg77wz7wSM0IEHbRwabHQZqVnNFM4RjPp8rrpzBbwklfzTDSJjpnzNKi5N2uUb4sd6fXw+hZ4SxOdfOpm6L1G1RYckBaEkwPt5+pGda+k40tyTfuSX5vSSP3YnlBSRYNF+j0413VgB4cdbPJCge0HwDInB/BAh+O2mySyokXgBb7xX6wb2waGUNDDgbSbiMdonsJx4WKhVbHPoydksy0w+RFmDELQYRNViScIUEvg10LaDjjLbJ0COGkceAfal1aUQvzHLrwNKG9A59wR2n/2cGhachAIzsrDug35ATeuAb0lQ6Ar+4PstoBcAAsePR5vlGCQILaFFv9swA3wIv9YP+sonC/2uubuOQ0WTRW71W2fTWpao1OPwKgmlZBFGxVixS+Jky9BhuOblppPeejmY+pnyi4f4DQbgiU++BXIjWEtI4lytU3rGm5cAq+y+UOa8C61DUWgIIABOAgUHykW0/Z0JxrrddqwAxMmtjUBCE3pm9GDkvlj4kjI7CZ3LiAmk6BlrLEOt8HiHFcmEMG1Ku29RZrkMB+ksTVgR3Ny4eqjJgTmGvXUYcbB6W+ivDa09eqiPcWSusmI1sfsY76DH05Eg0AEJbZSDog0CjYHzUgHmnKuT8FmD3idW74H9spn5HdbmxY4vnU5/Tj+5oPJAsbmhIMlmzIvHbVjURnULVgQwFIv9JvwJi15fnJ0LXw7Fo2tQwIAgXq0JgaBNMIY7qQJi1HywMgJ3qM1e+NKH1+MPXtJgDog4tRQCTo6u/XT7q+ebPqgxW/z1HfH/eeT9Wcvdg2iN5lahjU04xQ+99T622rGs2T+pVzr7EnqkpEGlBIIuPnaKbDwZ8y1xWoq+Nmr7ELaPRmgp85BKC/rnXL8lGZ4CaANH3Gv+4/S03WNjYL0ibc8BorFtSQHkTUrF7TesBTO3Lf2PCcpvvU/H3VwVriloDAoPC8FGwWrZoJrr7kr0N+up9YNHHtOuu4HzOb1TFTK2vcwf+t9TNz/iUYMagpax4QPqaliexc9BB5WA7tp1yFEWNzFXIlAJxUdTPo0IStDVgdrAAJS2mo54JUgFwd6rtMGNc1KUSpWA6g9SAEvwfQIQFNihae4zWC8PQXTB1ZwKDHOOr8R52wJZTRkomAQbDhf21ON0CpxjJOIX6PeUACtZpNFedjucOyHVpJEdggwkatGBvIrpxEyR0cGNypK+9NSv+/Cpk6XWJkj26DNOX9qKn4vmezkEqFDf8DML5s5oUBBgKYpmgZ4CVJAfsisLHPU0no6rxc2epDBDiBT4bas3bHgSfYs4nOrXmpikod6KxFUwqAFBEt5qjhhhSU1X4xRzVSPOjmQ64RFK3Fbkj1NPQdqz/KhPekp3AFOcNLa8D6QVEbXVR9ezNJ4EHI5yOdan19XTcSChgVX+TioPwGsJEfiP0iAb24sBAASEZM5ctCKYWG9lJ7hC8uyo5B7Xn/MEyAhBzd8XEAIOq8lXc3THCHa3iq3zNUQCqwhn4UTesYWycFLQssmbUVSTE5ugLQVYWqenUp6YTj02RhKJc10ZcG4KgIdtKeDa/x/Pco0JAABTQVgPLgwYOKeADwQcPB/8P/jIrHCUwswLa2tjbkBq6v674XFheVKd1SxkpDvxm0Ub2peAKmsRJYkRze3JbB1nvlB2rC+CAwWKo6s3XXcdaFkB9E5Izmds45g9cYpaP8Nh9m4ic38OG68hYxBRzMsPqEcHVqN1QInNG/ghsrvRHwTc0HHOXz0aTWAwB+hn5W3d9qioRhLgEcAJBkgpAwLtVkokKCJDXMbp1NzZQMwAcgA3yfffaZfP755/L48WO5v76umnB+YUE6MzNhDufTBzQMFJgjRAnMggmtViht3vX1QvD64ZEMtnZ0fuk+5px++UYnO0dnXIEp4GwS8yCWjtFUDUCI42ZeEf4gUja4HsaUxqI49xal/eC+tD5/LK0nj6T1+IG0dFb+JfUHQ38JGS9hdjBOtlTYtCFhIqazGQK6R2f84Y8lD8h8ne/R8CaWUScj2vqJesDicwAPtBW0HgTfo3YEIwYlOmhF5vQYCZOKhUBmBVr0/n158uSJfPXVVwpCgJo1YA1sGs4HmkIHirNo9ULSV6sPSscamjh0xXHKN2VFQ/O9fSe956+k//S59F++DjXbPdOAykEA9R6gQ5IaCWoymkPxrWodtYnOEeli/RFMetl69EAB2P4XX0j7s0f6mtLzkezOkBA/uwKe+sjMq+JaueulzVs2Lny8NXlAnw8aZXox+GQvs4LBEhdOEkBjEMAN2ol+HyNXnzLBawAbWM14js8DUPQNSUhFTZeMFxwHSAVoPoLPB5Ctrq3JwwcPVPN99vixPHr0SNbX1nQ/AKm/CULZK/D2tMIA0gMCCMykCio+yl7w41DusqBBfUVNCIOWf6JaDhow39wMyz68fiv9jQ1tTCpAzYe2QdoEiWntdrNlvuAGAJRVU1KYQAk1ZEwXgp6QFvpBYHaxFsnj+9J6HDSgrkmCxqVWqF/rMZGYYeXNnpUgD1FdwvUyYi7HBteCmQFsPu1Vl3re8No1IMHigYeTg6n09VuWz8hSBiigvRAMMALlXVffPwTv4fP11AzMJ3w5rwUBeAWgo+QziIHG02BmbW0YUUP7sbXSBq3SdIhYQa+Hz4YGo12bXgPBBOutnFdQNWRoRBfMOQ0AgjC6Df8PJIGd0NCE99NUEkwHgvQJ8nZGUNDmdKuShAnOgzlWQkPXUiy+J+TBmrQw/e/qPTO9gWWD72i4AjcI1R43Pgf7+7LrSBj0pemq4NpyfNi8VQfiNEzzpQDo0U7WCgAHEJC5gkgVr+E9nCTzcwQgtJKPRAFGnDzNbt2X48YEMi4K9oN9AFSk2o8CIDZoUe2MW1wMJFRo3zacdZcOgi9p02mor7a9o1NqKJC2weXDkl0ggx6FLjhw8qD5NNVis60ehq445f4hSNoPkW9hy3ul6LbDDYUmIzQTofUTfSkKQPh7NmUcKfqa5wMA0ZS0KK3VFcnWViVbXZYWImA0UWmLZlu1J6Vv9XRlFdn4vN/eVmY4mUW8Xr6FgcoB14p8SbyG96ZllqemAX2/Bno0yNfzDOQ6AAEMnCCCgocPH6o5xOZ9xCb17n1GgBQg5H7YH1xpW/yW3dF6QS3n19Vk9qx0QLvyFCudsLyvZpYNRbkt1dV/t6Ez5g/e74WmIqwHolEsUiN+KrZB6AWGBrQJKRXMACp+B0ACR/DeirShve6vSXYPtP1FnZ9GfUBO3WutmWzLRHJZUy6LQyCCca2LIyLihRl3grMCsAA+WIjXb95oWwPGiRaDyoHVJIwNfWt1W1ZX1cLAbYH1YBVpVA52qgCsR65NbBWAi3T5b7/9Vjd0qoE86nN1JAEQODhRBhaISmEOsD+8h63uF3rhnUqTQS2IC8mLGRqNUjWtWsrTDRd3RtoovWn/bC3wgZ+q4NvVaLX/7KUMnr3SlZL6r99qgxEWL1RNhmBI2cmW1EWcYOYuzCtzLMWgF2ZIQKACk6urac4r6NqfPZT2l59L58mjYErhu6FvRP0/q+VqT4cxY5RJE0ptOnuWzWWoJlwDjrOAwPU8wfjs7srLV6/kN7/5jbYy6PiglWFv7wy7iGNDBcHxAVA5PgRgnQQyCjcfBMCm1EkT+AAyaDw0CKFX45e//KVS5gFAr959oxBBiJPEHQYAw4xzBgPWZgGspt/mcRGsvGN92sd+TBOuypjBI1K3aHFUP6bmw+RFmEYXft7GVkibfPtU+r95Kv1nL6T/6k2Y6f7gMLBNVPOBlY/mn9aw1prb2sIDRLi5Ov4KUqtW6GKGDx9I+6vPZea3vpbOV59rIKGdc6DQ49hITOBMrfqcjeqhgqEsGZ0rpjbJOcdH4IYe6fhgLDAm1fi8eCFbm5tV1qAe9NFKUUFgHxhDgpMgxHVv8gUnnURqIg04CgAAFoDDPg10q+Hu4h0GE4y7ZhRxlOoeZpPgwx3HiBQApIbz6t6X7HixJhWmTELBC2wQviG2SuaB5ug0V/f8la4T1//umfSfvwyLFSJ67fc0GRxgBfPNtd9C4ljng0HkrPVaS4Jk7aCpFubVd0PCuP3kkXS+fKIAxKwLOjEmtJtzB3xfr06ueSoHXkrhm4vIc8TraGPt9WR3Z0fBB7cIAERDF8YH/+9sb8sJ0kgjEs0AGVwXjiHGA/9DQXjCL0A4CiNT0YCeLEDBAUG7UfPR9OIk2SQOk3re/qFB6fwyosUj7zKcAAHJ6KvOor6IBFNZhOpA9WLoekNKBaZXV0p6+VrNb//pS12qa/AGc8LsSD44DLOeGjVeqxI4nj6AEMp0oMsH8GHDK2ESISzLgKZyLufatsoFVtZE6Uwj19NHO+Y/JoyzQKkyRg6Y3IP+QHq9E41y35lPzh5qNvFDOYxrZ+AYQ/PhejOYo3Xy+ULmCr34qZM/SAN68I07OJwc7qhf//rXenfBD4RWBLAmFVwIgBVgxgXyAKSqJ+m0Tt2/eCQ2NM2eVwdzqo3kiHbh+8H8YoVMLNm1sRWi3gGanwLQWBaznVlxDCaZ5Ho7Pv3DrFadsFzX4oK00Jy0inldVsK8LiiZnQHfZHKqJcAKNv1BXw4ODxVkr16/VuDBOuHa4hrjWp8HPi/ex/dsIZ9KqwOwzgkdNU4T+4B1gdaqN4rDDOOk2XNbF4KIOUMvMOcANMw56VbYqPLJ2WtydPn8XDBy6gztzzhttrXKgaj1/W5YqhUmGItUo3aL1kmYKv0mmDIhYawmF2ROtwpnSF6TXq9nPZzVCmwVm9sFQEx1fkAsXNgwDLg+2FlttiuecTKiB4UsILg1GAuABuOCDdd2VBehp67VuwhpqbA/aj2AD9YK2YumGny9HPrBPiATx3XBj+IkNbR//frM3eUZLTxBajKW6XyNGM/hECOVQ4oUUwDYGGA0HR+PB9LIfuYg2eIzCD60mbwik5a2VvBxmHgIK6WDMGBJY+04Ky2Fgla5FqJQi6ARBdtKSadIC1yXGJoSZTVMOgSHHVEwgGjN46JTZwxrzYEpHyY1JwARMCmjRc83lOQytoVygUNHvmXODz4exgRKAo+4tjobRK2XhtUPT+71oMLrtFIQfBa+OsqZwMAoEsgo7FxIA/rH+s59vy7pUTS9njrvgeHp3QQjgYgL56dcwyNbJVnfbdJ0TZq6+p/0+arT7LQzpfuzxQrLYyyrFaoeYearI8mxThxWwYRfp0QArnoeougAGGPJUKpJJW3qXvh/SPkgdQKNh1zeHFjLneHcLRVbhf0mjtlvx006fehfd30hPBe7ETHhEq7ZfsO1xDX213/UGNUJwuybwf+wSL7s2aQYpqYBx0XBOFl2rLGlsX43jOoDqdOw6l1q3B/2z7pu/UT9hatT+e3Hz/RvMDdYUetJcUd03GczT9ioMfGnfbi2EKH22aJGjK60apkGI5JWv2fHo1N4hPlkNG+ntVxoP5tU0mbCUgEguKYxKxlMRCe1dUKsPkxaFbWhajBHxvXX0s+Zw2vB8a1bo/rnOK7cHwsLVAqjsHNllRB/t/itfnL1gyFY6gBsugtH+Xv170B8Q/u5AHROe/Nq6mbSuGKSUqGGnXBIsySWWB7OigXw8eazpbqwn3bwATVxDOChzIjNSmZSN1Fq5o2OBam65sJ+rTO44XvD02yiVo0bH7zOKgjBNiqPd964X2spjuUy3yhENd3kyNbNbv19v0/fKORzTlcm1cDDZwuTjlfLOlQHaX0bOdcbobIjAG0jrV4j5TD3tM6KUJXQ5gNXb8bo8rbmSO2APmiyAl7jUdcR0nTteQOPCkK47/p4X7Ycd24SbdSg+0oGIlVsVT/FmO+cd9eQpoVImNGwT0p7mYiGb51swy9RM7rvWu9umLUAnWXGuWuF38TfkCwf+H76WOvfDY3qiLLDGiH6GZAJAD7UazEnzCpYK5Z+6XbDdLye8EqN7fc7RupXoE6n8texnioZnv7Q7xsVNLBEx1nEmJ1obOBy37kUAEfVf/ma79VApKqkzhFMCZ6cz+vVhaU3smNIleLFawL32B6UKlJ0z+vgs/cUeJoqCWYSxf0MJrONWVPbkukfwThcLy7MYmrlsKqzI6zxlqSYDwbJ5wXl7iH5jBowGMtKmV/oDs0w3QB2hlT4O71sVxX70oTWTCWTwr6Ri9eSY3MGBLVxaWKoswrCzAT2ycawcRzBS1VCxmkrZsZxIMgFIcri/Hz4PAkITftqMqeshHAeZ3L2COp6OW7i3B+zzeO0pQKwHXw05OfQY2GTf7cWF0WOMMN9mPU0lMNOtzlyH8NFa/BodV+lTYWlv6oNWnBpIfiBPgJm7KLuQM1Pdcc67hrgGpHPh2vHBi6lYNkjouH6pFDjfDrW59kSAcYSxhxjxbLc2Us6mX94rg84Sr0SMDhB5IN8UZsHwJySJ6w2aS2cADQf7iyc2GMylR0Ar5IWHqplAMyspCuLSvQsHqxrM1G5fyjSA6FApNg/krLARJE2gxVzg7auSLgw0CKYUHxWWisrOoF4C0t/YUPpTZuFsAiiTVg57VNx2oocSRKDydPkZE8MNjg2DEbqpASuMADwYay/+OILfcS+gYFxGDlPLqUB8ePQVjih+uIwzKyTHu8DD+8ok3sG8PHk0KcB+g9OECfOstylZYxfBTMKULRWlhR84AOCfp/0sFBNIgPl5IFGfxRSNUjHuEmM1DhqwjlVs9taXFLQtb/4LBAO0DT08H6YH3AeqyM5U+jzfjzO6sDOP60mLYhrhmuH8WHqBMlpEgtQ1WBXoR8bJo8ZxGBsCGSMz9dff60bxgj7JkO9Lgw2P1gD1tMi9RPmnYED85l1RlQ4eGy+RwMnXo/SSHqE5vMnh/8BSmhGmIDLOLr2QU3cVotD178HtwCNPstL0j7pSwKNoPk+jCinVJtRir0u0aCzGgRmjZpkABg+andGWkuLylTuPHks7a+/kPbXXyoQ2w/XlPFytu5b2jH54z3z5MxUcKOCMM+R9JM6cQYwfA/AQoIamrGeZ6UfSR8fYwyLhCauH/zgB/pIDQgMYCzrYBuHnwtpwHHqFQdY/0HeQZzywlczeLfRT6FfwbsLJ/bll19W2o9O7qjI+sIm+ZyokmuDtLSsVn1JSqvlClInmIV0d1cS6wXRpDQjaAQxaBaCz/fwvmo9cP46X36mnWsgH4DxrMlnL6UnFDRP93ux0wzBiM+5+pnAqDxQnqNJrveEsNWBygFuEcaHnYTQfnhvFB9waj7guJNkIFLPoNOngwngXcYJIAlAhvNQ7/AtADqAEBuo9T76napo3XXEe4gCUZ9dLC2Dp2eq9VoEFMnygrZYokYcZjY4GQIQGhI+5FLwIUGz6nz2SNpPHoa2SY16wXppnw6KkouZ24uCENfQr6WH58w2AEBc2MfT4qg8SI/D+ACEddcIn6mX7C4q5wLwPATjAHAgPAimZxgdsymJUbHvCWGkVp+lYFzK4CLH1vCF5tloPaOEvD37vLZGmmnO7q9K/n5Hm4zQE8JZDbRsZiuuJ5ZyQb4P6RZNvcDvY8OQLfdwZpX11KeLLnJK4y2DB6EfLzJZ2BNCAPp+HTYlYSw5RgwMPfgmPa7Gz5UfCt2acDJxzrnMyAsn5xcRpImmmvfMFz9BUFPi+UqkSRPZjAE6eZCSE9CCeVgBTyn5oO7DpVD/NyzZoN1stpab0q1AuwLlSicjR3I7zJZ/6nelqgcOf/8CIJyEF0n2EaNfzrddrRjlGsbov1MLspmL44RHukXTkKkA0JtgP4spyQQshLNMR/PAOf98tYMJ0cvWGC9w8MPnnIOZ1BObDUGjXmzQ4NZyiVkPlLTA6W/NDwRNC2Zcm4eM7aILIbLUd+Z3k2uZH9zTrDgm9dVF/diwmsIxYlDp50+cxvhcCoB12nX9oHjC3v/wNWFP6R5XZrtSIPrTV9w5c8xIbnjCw4kl8YheYCXAhIVqlPmC0htbKt1cgn6C89OSXBkAx11DKovzxqbefumZ8tznZSzVVACoO5qyxqof1pWB8AwAh/Xji/xik2t57u9dIQCv8vrVmU43BsBr01LXIY5Sf7Xn4oKP5Gqv2USlykvsm3KZ35haEBIlyo1Oz0YcN9GzLyL1BQZvTHhfNi5z4ORcMoTP893cOZW3dHymOj/guD6AUQfcRNn3jzcqVT/JKTI8Z+w7i6ca+3pIU3ZredwCEJYTmM9RYzjtcZmqCW5qDpokR9X02RsH3whK/5mgoZY/HCk3fD7lCOVwkbHh528tAKNEudVrxX1SUfMNJZQ/tbG5Fg047ic+WiDeYnP7MY1NNMFRblSuodofJcpoiQCMcqMSARjlRiUCMMqNAzAsOxQlyvVLDwD8if3TPJFzlCjTF2LtJ1EDRrlxDQgTHMtxUa5bgLkeEtH3ReRXIrJ0EWJvlCgfKMTYroj8NjQg1h04+NC9RYnygQLMHRKAf2svxkAkylULMfa3BCBU4s+xXEfMC0a5BkkNa8BcCR8QL6Lv7q2IrEY/MMo1+H9bIvIAnbup4wT+D51XNmxRolyFEF/AGqQFDcjGhXUReYGZcu3NGA1HmaYw1Qfz+0RENoAx+oCZhcX/bMC7XOtUlChnhct6/rNhDZgrPRkBCek/cymZmJyOMi0hlg4MYxX/gADMzfT+QkT+0l6PKZko05KBYeovDWNtxhqMgvW5bSsi8kxEOP1ppGxFuYzQncMigl+IyLafETsdESL/kb0XfcEol5XCsPRHhi0GvY3aLTfn8Kci8jNL0cS0TJQPldww9DPDVFbHkzfB1WvVImci/0dEfmg2/Fp7iKN89ELM/D8R+Xf2WlhWwEmTf1e6HfwX+1I0x1E+xOzmhiEGtGe03agAY2BaEBHLf3ZfjD5hlPOEGCkNO78wLDVmVcZFuEzN/C8R+SaCMMoFwfeNYadKuTTJeSmWvu3g72sgjDnCKHXxZvYbw0zbMDRSJsnx1UEo5lxGEEah+CB1YvBdJMnsQfj7IvIP9oNcHjzK3ZTSMNAyTPz+RcA3Kg0zTpjHwePficiP7HX8mFuFJconLqVpPTKnkOf7Q4eNiXPHFy2z8Qdo57Ft2oEkTXmeKJ+UlDbGiY35psMBWVUXKlx8SJ03d9QaIP9ficifO3AmdndEIH56Gi9xIPtzG/ufOQrfhatmFzXBdfGI/z0R+VMR+R1r8eSBE5j6e5f5sSjXJgSFVypiPL5/EpG/Mp9PPkTrTROAug/z/+h0gln9Y9vWap/1JjqW9m6XDBpKsZRNm8LlJ8ZkFjPBl7Z00wAgJatFxQumDX9XRP5YROZFZHlaPxblSmXHyKN/IyL/aFpv3wGUZbZLyzQBWO2zofSyaPzCPxGRGRHpuOdR5MblRET+2pjKfA7+3p77DJlRUwXM/wfjuDdWqDeerQAAAABJRU5ErkJggg==';
+  function mountLogos() {
+    document.querySelectorAll('[data-logo] img').forEach((img) => {
+      img.src = LOGO_DATA_URI;
+    });
+  }
+
+  /* ============================================================
+     1. 模拟数据（真实对接后由 fetchQbTorrents() 返回同结构数组）
+     ============================================================ */
+  const SEED_TORRENTS = [
+    {
+      id: 't01',
+      title: 'Swallowed.Star.S01.2021.2160p.TX.WEB-DL.DLH265.DDP2.0.H-HWEB',
+      group: 'HWEB', category: '剧集 / 2160p', resolution: '2160p',
+      sizeGB: 1.89, sizeLabel: '1.89 GB', qb: '家nas-qb', qbClass: 'qb-1',
+      site: 'M-Team', located: true, status: '做种中',
+      statusType: 'seeding', transferable: true, transferred: 0, screenshots: 6
+    },
+    {
+      id: 't02',
+      title: 'Dune.Part.Two.2024.2160p.IMAX.WEB-DL.DVH265.TrueHD.Atmos.FraMeSToR',
+      group: 'FraMeSToR', category: '电影 / 2160p', resolution: '2160p',
+      sizeGB: 24.6, sizeLabel: '24.6 GB', qb: '盒子qb', qbClass: 'qb-2',
+      site: 'HHClub', located: true, status: '做种中',
+      statusType: 'seeding', transferable: true, transferred: 1, screenshots: 8
+    },
+    {
+      id: 't03',
+      title: 'The.Last.Of.Us.S02.2025.2160p.HMAX.WEB-DL.DDP5.1.Atmos.HDR10.DV-NYHD',
+      group: 'NYHD', category: '剧集 / 2160p', resolution: '2160p',
+      sizeGB: 32.4, sizeLabel: '32.4 GB', qb: '家nas-qb', qbClass: 'qb-1',
+      site: 'UBits', located: true, status: '已完成',
+      statusType: 'done', transferable: true, transferred: 0, screenshots: 5
+    },
+    {
+      id: 't04',
+      title: 'Oppenheimer.2023.2160p.UHD.BluRay.Remux.HDR10.HEVC.TrueHD.7.1-CMRG',
+      group: 'CMRG', category: '电影 / 2160p', resolution: '2160p',
+      sizeGB: 58.7, sizeLabel: '58.7 GB', qb: 'Win-qB', qbClass: 'qb-3',
+      site: 'M-Team', located: true, status: '已转发 ×2',
+      statusType: 'transferred', transferable: true, transferred: 2, screenshots: 7
+    },
+    {
+      id: 't05',
+      title: 'Arcane.S02.2024.1080p.NF.WEB-DL.DDP5.1.H.264-SubsPlease',
+      group: 'SubsPlease', category: '动画 / 1080p', resolution: '1080p',
+      sizeGB: 6.12, sizeLabel: '6.12 GB', qb: '盒子qb', qbClass: 'qb-2',
+      site: '青蛙 QingWa', located: true, status: '做种中',
+      statusType: 'seeding', transferable: true, transferred: 0, screenshots: 4
+    },
+    {
+      id: 't06',
+      title: 'Poor.Things.2023.1080p.WEB-DL.DDP5.1.H.264-PTerWEB',
+      group: 'PTerWEB', category: '电影 / 1080p', resolution: '1080p',
+      sizeGB: 4.35, sizeLabel: '4.35 GB', qb: '家nas-qb', qbClass: 'qb-1',
+      site: '猫站 PeterClub', located: true, status: '已完成',
+      statusType: 'done', transferable: true, transferred: 1, screenshots: 5
+    },
+    {
+      id: 't07',
+      title: 'Kendrick.Lamar.GNXW.2024.24bit.96kHz.FLAC-PTerAudio',
+      group: 'PTerAudio', category: '音乐 / FLAC', resolution: '音频',
+      sizeGB: 2.18, sizeLabel: '2.18 GB', qb: 'Win-qB', qbClass: 'qb-3',
+      site: '织梦 ZMPT', located: true, status: '做种中',
+      statusType: 'seeding', transferable: true, transferred: 0, screenshots: 2
+    },
+    {
+      id: 't08',
+      title: 'Severance.S02.2025.2160p.ATVP.WEB-DL.DVH265.DDP5.1.Atmos-HONE',
+      group: 'HONE', category: '剧集 / 2160p', resolution: '2160p',
+      sizeGB: 27.9, sizeLabel: '27.9 GB', qb: '盒子qb', qbClass: 'qb-2',
+      site: '家园', located: true, status: '做种中',
+      statusType: 'seeding', transferable: true, transferred: 0, screenshots: 6
+    },
+    {
+      id: 't09',
+      title: 'Anora.2024.1080p.WEB-DL.DDP5.1.H.264-FLUX',
+      group: 'FLUX', category: '电影 / 1080p', resolution: '1080p',
+      sizeGB: 3.72, sizeLabel: '3.72 GB', qb: '家nas-qb', qbClass: 'qb-1',
+      site: '人人', located: true, status: '已完成',
+      statusType: 'done', transferable: true, transferred: 0, screenshots: 4
+    },
+    {
+      id: 't10',
+      title: 'The.Bear.S04.2025.1080p.DSNP.WEB-DL.DDP5.1.H.264-NTb',
+      group: 'NTb', category: '剧集 / 1080p', resolution: '1080p',
+      sizeGB: 8.44, sizeLabel: '8.44 GB', qb: 'Win-qB', qbClass: 'qb-3',
+      site: '未知源站', located: false, status: '做种中',
+      statusType: 'seeding', transferable: false, transferred: 0, screenshots: 0
+    },
+    {
+      id: 't11',
+      title: 'Civil.War.2024.720p.WEB-DL.DDP5.1.H.264-MiniHD',
+      group: 'MiniHD', category: '电影 / 720p', resolution: '720p',
+      sizeGB: 1.96, sizeLabel: '1.96 GB', qb: '盒子qb', qbClass: 'qb-2',
+      site: '青蛙 QingWa', located: false, status: '暂停',
+      statusType: 'paused', transferable: false, transferred: 0, screenshots: 0
+    },
+    {
+      id: 't12',
+      title: 'Chappell.Roan.The.Rise.And.Fall.Of.A.Midwest.Princess.2024.1080p.WEB-DL.PROPER',
+      group: 'WEBrip', category: '音乐 / 纪录', resolution: '1080p',
+      sizeGB: 5.05, sizeLabel: '5.05 GB', qb: '家nas-qb', qbClass: 'qb-1',
+      site: 'HHClub', located: false, status: '已完成',
+      statusType: 'done', transferable: false, transferred: 0, screenshots: 0
+    }
+  ];
+
+  /* ============================================================
+     2. 本地服务对接 + 演示/真实双模式适配
+     ------------------------------------------------------------
+     server.py 监听 127.0.0.1:<port>（默认 8899，占用顺延），
+     前端以相对路径调用本地服务；文件直接双击打开时 API 不可用，
+     自动落在演示模式，返回 SEED_TORRENTS 与模拟动画。
+     ============================================================ */
+  const server = {
+    online: false,
+    port: 8899,
+    base: '',               // '' = 相对路径；'http://127.0.0.1:8899' = 跨源直连（双击 file:// 打开时用）
+    mode: 'demo',           // 'demo' | 'real'
+    qbConfigured: false,
+    qbNames: [],            // 已配置账号密码的 qB 名称
+    onlineQbs: [],          // 最近一次成功连通的 qB 名称
+    bridgeInstalled: false,
+    bridgeOnline: false,
+    bridgeVersion: '',
+    bridgePageKind: 'other',
+    bridgeKernelReady: false,
+    appVersion: '1.0.0',
+    github: { repo: '', branch: 'main' },
+    config: { qbs: [], rousi: {} },
+    lastWarnings: [],
+    updateInfo: null   // /api/update/check 返回的最近一次结果
+  };
+
+  function isReal() { return server.online && server.mode === 'real'; }
+
+  async function apiGet(path) {
+    const r = await fetch(server.base + path, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  async function apiPost(path, body) {
+    const r = await fetch(server.base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  // 依次尝试候选基址，命中第一个在线的本地服务
+  async function probeBase(bases) {
+    for (const base of bases) {
+      try {
+        const r = await fetch(base + '/api/status', { cache: 'no-store' });
+        if (r.ok) return { base, st: await r.json() };
+      } catch (e) { /* 尝试下一个 */ }
+    }
+    return null;
+  }
+
+  // 探测本地服务（自动兼容 file:// 双击打开、端口顺延、开错端口），同时刷新桥在线状态
+  async function refreshServerStatus() {
+    let found = null;
+    if (server.online) {
+      // 已在线：先沿用上次命中的基址快速复核
+      found = await probeBase([server.base]);
+    }
+    if (!found) {
+      const candidates = [];
+      if (/^https?:$/.test(location.protocol)) candidates.push(''); // 当前页面所在服务
+      candidates.push('http://127.0.0.1:8899', 'http://127.0.0.1:8898', 'http://127.0.0.1:8897');
+      found = await probeBase(candidates);
+    }
+    if (found) {
+      server.online = true;
+      server.base = found.base;
+      const st = found.st;
+      server.port = st.port || 8899;
+      server.qbConfigured = !!st.qbConfigured;
+      server.qbNames = Array.isArray(st.qbNames) ? st.qbNames : [];
+      server.onlineQbs = Array.isArray(st.onlineQbs) ? st.onlineQbs : [];
+      server.bridgeInstalled = !!st.bridgeInstalled;
+      server.bridgeOnline = !!st.bridgeOnline;
+      server.mode = st.qbConfigured ? 'real' : 'demo';
+      if (st.appVersion) server.appVersion = st.appVersion;
+      if (st.github) server.github = st.github;
+      try {
+        const bs = await apiGet('/api/bridge/status');
+        server.bridgeOnline = !!bs.online;
+        server.bridgeVersion = bs.bridgeVersion || '';
+        server.bridgePageKind = bs.pageKind || 'other';
+        server.bridgeKernelReady = !!bs.kernelReady;
+      } catch (e) { server.bridgeOnline = false; }
+    } else {
+      server.online = false;
+      server.mode = 'demo';
+      server.bridgeOnline = false;
+    }
+    applyModeUI();
+    renderBridgeStatus();
+    renderChainQb();
+    renderQbFilter();
+    return server;
+  }
+
+  // 链路卡片「在线 qB」：只显示实际配置且连通的 qB，绝不写死假名字
+  function renderChainQb() {
+    const pill = $('chainOnlinePill');
+    const list = $('chainQbList');
+    if (!pill || !list) return;
+    if (!isReal()) {
+      pill.className = 'pill gray';
+      pill.innerHTML = '<span class="dot"></span>演示模式';
+      list.textContent = '未配置 qB（当前为演示数据）';
+      return;
+    }
+    const online = server.onlineQbs.length ? server.onlineQbs : server.qbNames;
+    const count = online.length;
+    pill.className = count ? 'pill green' : 'pill gray';
+    pill.innerHTML = '<span class="dot"></span>' + count + ' 台在线';
+    list.textContent = count ? online.join(' · ') : '已配置但未连通（请检查 qB 地址/账号）';
+  }
+
+  // qB 来源下拉：只列出实际配置的 qB（演示模式则列出演示数据中的 qB 名）
+  function renderQbFilter() {
+    const sel = $('qbFilter');
+    if (!sel) return;
+    const names = isReal()
+      ? (server.onlineQbs.length ? server.onlineQbs : server.qbNames)
+      : [...new Set(state.torrents.map((t) => t.qb))];
+    const prev = sel.value || 'all';
+    sel.innerHTML = '<option value="all">全部 qB</option>' +
+      names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+    sel.value = names.includes(prev) ? prev : 'all';
+    if (state.qbFilter !== sel.value) state.qbFilter = sel.value;
+  }
+
+  // 工作台首次使用提示：桥在线时不该再叫用户安装
+  function bridgeHintHtml() {
+    if (server.bridgeOnline) {
+      if (server.bridgeVersion && server.bridgeVersion !== '1.4.0') {
+        return '<b>浏览器桥需更新 ⚠</b>：当前是旧版 v' + server.bridgeVersion + '（无法后台抓取与自动填中文副标题）。点右上角「安装/更新浏览器桥」重装到 1.4.0 后再转发。';
+      }
+      return '<b>浏览器桥已在线 ✓' + (server.bridgeVersion ? ' v' + server.bridgeVersion : '') + '</b>：可直接选种转发。填表仍需你本人核对后手动提交，脚本不会替你点发布。';
+    }
+    if (!server.online) {
+      return '<b>演示模式：</b>双击「启动.bat」启动本地服务，并在 Tampermonkey 安装浏览器桥后即可真实转发。';
+    }
+    return '<b>首次使用：</b>点右上角「安装/更新浏览器桥」或右下紫色设置球，在 Tampermonkey 中确认安装。浏览器桥只访问 <code>127.0.0.1</code>，不会上报账号信息。';
+  }
+
+  // 同步刷新模态框内的桥状态与工作台提示（避免停在打开那一刻的旧快照）
+  function renderBridgeStatus() {
+    const el = $('bridgeOnlineText');
+    if (el) {
+      if (!server.online) {
+        el.textContent = '桥状态：未检测（本地服务未启动）';
+      } else if (server.bridgeOnline) {
+        const ver = server.bridgeVersion || '旧版';
+        el.textContent = '桥状态：在线 ✓ · 版本 ' + ver + (ver === '1.4.0' ? '' : '（⚠ 请重装 1.4.0，当前旧版无法后台抓页/填表）');
+      } else {
+        el.textContent = '桥状态：心跳未连通（请保持本页在前台或刷新页面）';
+      }
+    }
+    const hint = $('firstUseText');
+    if (hint && state.view === 'empty') {
+      hint.innerHTML = bridgeHintHtml();
+      const ico = $('firstUseNotice') && $('firstUseNotice').querySelector('.n-ico');
+      if (ico) ico.textContent = server.bridgeOnline ? '✓' : '⚠';
+    }
+    const st = $('settingsBridgeStatus');
+    if (st) st.textContent = !server.online ? '未检测'
+      : (server.bridgeOnline ? '在线 ✓ · v' + (server.bridgeVersion || '旧版') + (server.bridgeVersion === '1.4.0' ? '' : '（请重装 1.4.0）')
+      : '未在线（请安装桥脚本并登录源站/rousi.pro）');
+    const qs = document.querySelector('.quick-status');
+    if (qs && server.bridgeOnline) {
+      qs.className = 'quick-status ok';
+      qs.textContent = '浏览器桥在线 ✓' + (server.bridgeVersion ? ' v' + esc(server.bridgeVersion) : '') +
+        (server.bridgeVersion === '1.4.0' ? '' : '（⚠ 请重装 1.4.0）');
+    }
+  }
+
+  // 所有「下载/安装浏览器桥」链接都指向探测到的真实在线服务，避免相对路径拼到错误端口导致 404
+  function syncBridgeLinks() {
+    const base = server.base || '';
+    document.querySelectorAll('[data-bridge-link]').forEach(function (a) {
+      a.href = base + '/rousi-bridge.user.js';
+    });
+  }
+
+  // 当前页面开在错误端口（例如 5211）时给醒目跳转提示，避免用户一直对着 404 页面折腾
+  function renderPortMismatchNote() {
+    const box = $('portMismatchNote');
+    if (!box) return;
+    const pagePort = location.port;
+    const realBase = server.base;
+    let mismatch = false;
+    let target = '';
+    if (server.online && /^https?:$/.test(location.protocol) && pagePort && realBase) {
+      try {
+        const realPort = new URL(realBase).port;
+        if (realPort && realPort !== pagePort) {
+          mismatch = true;
+          target = realBase + '/index.html';
+        }
+      } catch (e) { /* 忽略 */ }
+    }
+    if (!mismatch) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = '<b>当前页面端口不对</b>：你现在打开的是 <code>127.0.0.1:' + pagePort +
+      '</code>，但本地服务实际在 <code>127.0.0.1:' + server.port +
+      '</code>，所以点「下载浏览器桥」会 404。' +
+      '<a href="' + target + '" style="margin-left:6px;font-weight:700;text-decoration:underline">点此切换到正确地址 →</a>';
+  }
+
+  function applyModeUI() {
+    syncBridgeLinks();
+    renderPortMismatchNote();
+    const real = isReal();
+    $('pillDemo').style.display = real ? 'none' : '';
+    $('pillReal').style.display = real ? '' : 'none';
+    if (real) {
+      $('footModeDesc').innerHTML =
+        '<b>真实模式</b>：已连接本地服务 <code>127.0.0.1:' + server.port +
+        '</code>，种子来自真实 qB；发布仍需你本人核对后手动提交。';
+      $('footApiDesc').innerHTML =
+        '浏览器桥：<code>' + (server.bridgeOnline ? '在线' : '未在线（请先安装并登录源站/rousi.pro）') +
+        '</code> · 本地服务 <code>server.py</code>';
+    } else {
+      $('footModeDesc').innerHTML =
+        '<b>演示模式 · 模拟数据</b>：本页为界面与交互原型，数据来自本地 <code>SEED_TORRENTS</code>，不连接真实 qB / 源站 / rousi.pro。';
+      $('footApiDesc').innerHTML =
+        '对接预留：<code>fetchQbTorrents()</code> · <code>runPreflight()</code> · <code>invokeBrowserBridge()</code> · <code>addTorrentBackToQb()</code>';
+    }
+  }
+
+  // 下发浏览器桥命令（真实模式走 /api/bridge/command）
+  async function sendBridgeCommand(cmd, payload) {
+    if (!isReal()) return { ok: true, data: null };
+    return apiPost('/api/bridge/command', { cmd: cmd, payload: payload || {} });
+  }
+
+  // 等待桥回传结果（带超时降级）
+  async function waitBridgeResult(cmd, timeoutMs) {
+    const deadline = Date.now() + (timeoutMs || 6000);
+    while (Date.now() < deadline) {
+      try {
+        const r = await apiGet('/api/bridge/result?cmd=' + encodeURIComponent(cmd));
+        if (r && r.ok) return r;
+      } catch (e) { /* 继续轮询 */ }
+      await new Promise((res) => setTimeout(res, 600));
+    }
+    return { ok: false, pending: true, error: '浏览器桥未回传结果' };
+  }
+
+  async function fetchQbTorrents() {
+    if (!isReal()) return SEED_TORRENTS.slice();
+    try {
+      const data = await apiGet('/api/qb/torrents');
+      server.lastWarnings = Array.isArray(data.warnings) ? data.warnings : [];
+      if (Array.isArray(data.onlineQbs)) server.onlineQbs = data.onlineQbs;
+      if (server.lastWarnings.length) console.warn('[qB 告警]', server.lastWarnings);
+      renderChainQb();
+      renderQbFilter();
+      return Array.isArray(data.torrents) ? data.torrents : [];
+    } catch (e) {
+      server.lastWarnings = ['本地服务请求失败：' + e.message];
+      console.warn('[qB 告警]', server.lastWarnings);
+      return [];
+    }
+  }
+
+  async function runPreflight(torrent) {
+    // 一步转发不再打开源站详情页标签，预检仅作本地判断，避免多余跳转
+    return torrent.transferable;
+  }
+
+  async function invokeBrowserBridge(cmd, payload) {
+    if (!isReal()) return { ok: true, data: null };
+    return sendBridgeCommand(cmd, payload);
+  }
+
+  // 一步转发（真实模式）：必须在用户点击的同步手势里调用。
+  // 先同步打开 rousi.pro/upload（不会被弹窗拦截），再让桥后台抓详情页并写 GM 待填数据，
+  // 落地页轮询消费即自动填全表（含中文副标题 / 标题 / 简介 / 截图 / MediaInfo）。
+  // 源站详情页不再新开标签，最后「发布」仍由人工核对后点击。
+  function oneClickForward(t, rawUrl) {
+    if (!server.bridgeOnline) {
+      showToast('浏览器桥未在线：请先安装 1.4.0 桥脚本并登录源站 / rousi.pro');
+      try { openModal(); } catch (e) {}
+      return false;
+    }
+    // 版本闸门：旧桥不认识 autoGrab 命令，若照常打开 rousi.pro 只会得到空白表单，白跑一趟。
+    // 直接拦住并弹出安装引导，让用户重装 1.4.0 后再转发。
+    if (server.bridgeVersion !== '1.4.0') {
+      const curVer = server.bridgeVersion ? ' v' + server.bridgeVersion : '';
+      showToast('浏览器桥是旧版' + curVer + '，无法后台抓取：请先重装 1.4.0 桥');
+      addLog('[拦截] 当前浏览器桥为旧版' + curVer + '，不支持 autoGrab 后台抓取；请点右上角「安装/更新浏览器桥」重装到 1.4.0 后再转发', 'warn');
+      try { openModal(); } catch (e) {}
+      return false;
+    }
+    const url = String(rawUrl || '').trim();
+    if (!url || !/^https?:\/\//i.test(url)) {
+      showToast('请先粘贴该种源站详情页网址（如 https://.../details.php?id=...）');
+      const inp = $('detailUrlInput');
+      if (inp) inp.focus();
+      return false;
+    }
+    state.detailUrlDraft[t.id] = url;
+    // 复用固定命名窗口，避免连续转发时被弹窗拦截；即使被拦也照常下发 autoGrab，
+    // 数据会写进 GM，落地页常驻轮询会在打开/切到 rousi.pro/upload 时自动消费填表。
+    let win = null;
+    try { win = window.open('https://rousi.pro/upload', 'rousi_pro_upload'); } catch (e) {}
+    invokeBrowserBridge('autoGrab', { detailUrl: url, qbTitle: t.title, site: t.site, hash: t.hash || '', qbId: t.qbId || '' });
+    addLog('已打开 rousi.pro/upload，正在后台抓取详情页、自动填全表并载入 qB 种子文件，请核对后手动发布', 'ok');
+    if (!win) {
+      showToast('已下发后台抓取任务；若未弹出请手动打开 rousi.pro/upload，表单会自动填入');
+    } else {
+      showToast('已打开 rousi.pro，正在后台抓取详情页并自动填全表，请核对后手动发布');
+    }
+    return true;
+  }
+
+  async function addTorrentBackToQb(torrent) {
+    if (!isReal()) return { ok: true, qb: torrent.qb };
+    // 先尝试取回桥在 rousi.pro 发布页拿到的新种链接
+    let content = '';
+    try {
+      await sendBridgeCommand('fetchNewTorrent', { title: torrent.title });
+      const res = await waitBridgeResult('fetchNewTorrent', 4000);
+      if (res && res.ok && res.data && res.data.torrentUrl) content = res.data.torrentUrl;
+    } catch (e) { /* 取不到则提示手动 */ }
+    if (!content) return { ok: false, manual: true, qb: torrent.qb, error: '未能自动取回 rousi.pro 新种链接，请手动下载并加回 ' + torrent.qb };
+    return apiPost('/api/qb/add', { qbId: torrent.qbId || '', content: content });
+  }
+
+  /* ============================================================
+     3. 应用状态
+     ============================================================ */
+  const state = {
+    torrents: SEED_TORRENTS.slice(),
+    search: '',
+    qbFilter: 'all',
+    siteFilter: 'all',
+    onlyTransferable: false,
+    onlyActive: false,
+    selectedId: null,
+    refreshLabel: '刚刚',
+    view: 'empty',      // 'empty' | 'detail' | 'running' | 'done'
+    flowStep: -1,       // 当前进行中的步骤索引 0..4
+    stepStatus: [],     // 'wait' | 'active' | 'done'
+    logs: [],
+    detailUrlDraft: {}, // 按种子 id 记住用户粘贴的源站详情页链接
+    completedRounds: 0
+  };
+
+  const FLOW_STEPS = [
+    { name: '选择种子并做基础预检' },
+    { name: '打开源页，自动抓取数据' },
+    { name: '自动跳 rousi.pro 发布页填表 + 截图注入' },
+    { name: '你核对表单后手动发布' },
+    { name: '发布完成后自动取回 rousi.pro 新种并加回原 qB' }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  function findSelected() {
+    return state.torrents.find((t) => t.id === state.selectedId) || null;
+  }
+
+  /* ============================================================
+     4. 渲染：横幅统计 + 左侧表格
+     ============================================================ */
+  function renderHeroStats() {
+    $('heroT').textContent = state.torrents.length;
+    $('heroTransferable').textContent = state.torrents.filter((t) => t.transferable).length;
+    $('heroTransferred').textContent = state.completedRounds;
+    $('heroFailed').textContent = 0;
+  }
+
+  function getFilteredTorrents() {
+    const kw = state.search.trim().toLowerCase();
+    return state.torrents.filter((t) => {
+      if (state.qbFilter !== 'all' && t.qb !== state.qbFilter) return false;
+      if (state.siteFilter !== 'all' && t.site !== state.siteFilter) return false;
+      if (state.onlyTransferable && !t.transferable) return false;
+      if (state.onlyActive && !['做种中', '已完成'].includes(t.status)) return false;
+      if (kw) {
+        const hay = [t.title, t.group, t.category, t.qb, t.site, t.status, t.resolution]
+          .join(' ').toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderQbWarnings() {
+    const box = $('qbWarn');
+    if (!box) return;
+    const w = isReal() ? (server.lastWarnings || []) : [];
+    if (!w.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'flex';
+    box.innerHTML = '<span class="n-ico">⚠</span><div><b>qB 未连通</b>：' + w.map(esc).join('；') +
+      '<br><span class="muted">请到「⚙ 设置」核对 qB 地址、端口与账号密码后点「测试连接」。</span></div>';
+  }
+
+  function renderDemoNote() {
+    const box = $('demoNote');
+    if (!box) return;
+    if (isReal()) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'flex';
+    box.innerHTML = '<span class="n-ico">ℹ</span><div><b>演示模式</b>：下表 <b>' + state.torrents.length +
+      '</b> 条是程序内置的<b>模拟示例种子</b>，<b>不是从你的 qB 读的</b>。<br>' +
+      '<span class="muted">到「⚙ 设置」填好 qB 地址 / 用户名 / 密码并保存后，会自动切换为真实模式，显示你 qB 里的真实任务。</span></div>';
+  }
+
+  function renderTable() {
+    const rows = getFilteredTorrents();
+    const body = $('torrentBody');
+
+    $('statTotal').textContent = state.torrents.length;
+    $('statTransfer').textContent = state.torrents.filter((t) => t.transferable).length;
+    $('shownCount').textContent = rows.length;
+    $('refreshTime').textContent = state.refreshLabel;
+    renderDemoNote();
+    renderQbWarnings();
+
+    if (rows.length === 0) {
+      const realEmpty = isReal() && state.torrents.length === 0;
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">' +
+        (realEmpty
+          ? '还没有拉到种子：请确认 qB 已连通（见上方提示）后点「刷新 qB」'
+          : '没有匹配的种子，试试清空搜索或调整筛选条件') +
+        '</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map((t) => {
+      const sel = t.id === state.selectedId ? ' selected' : '';
+      const siteTag = t.located
+        ? `<span class="tag site"><span class="tdot"></span>${esc(t.site)}·已定位</span>`
+        : `<span class="tag site unlocated"><span class="tdot"></span>${esc(t.site)}·待定位</span>`;
+      const statusTag = `<span class="tag status-${t.statusType}"><span class="tdot"></span>${esc(t.status)}</span>`;
+      const prepBtn = t.transferable
+        ? `<button class="btn-prep" data-prep="${t.id}">${isReal() ? '转发此种 →' : '准备转发 →'}</button>`
+        : `<button class="btn-prep blocked" data-prep="${t.id}" title="该种子暂不可转发：源站未定位或状态不符合">不可转发</button>`;
+      return `<tr data-id="${t.id}" class="${sel.trim()}">
+        <td>
+          <div class="torrent-title" title="${esc(t.title)}">${esc(t.title)}</div>
+          <div class="torrent-sub"><span class="group">${esc(t.group)}</span><span>·</span><span>${esc(t.category)}</span></div>
+        </td>
+        <td class="size-cell num">${esc(t.sizeLabel)}</td>
+        <td><span class="tag ${t.qbClass}"><span class="tdot"></span>${esc(t.qb)}</span></td>
+        <td>${siteTag}</td>
+        <td>${statusTag}</td>
+        <td>${prepBtn}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ============================================================
+     5. 渲染：右侧转发工作台
+     ============================================================ */
+  function renderWorkbench() {
+    const box = $('workBody');
+    if (state.view === 'empty' || !findSelected()) {
+      box.innerHTML = renderEmptyState();
+      return;
+    }
+    const t = findSelected();
+    // 真实模式：始终只展示清爽的「一键转发」卡片，不演 5 步假动画
+    if (isReal()) {
+      box.innerHTML = renderRealQuickForward(t);
+      return;
+    }
+    if (state.view === 'detail') {
+      box.innerHTML = renderDetail(t);
+    } else {
+      box.innerHTML = renderFlow(t);
+    }
+  }
+
+  function renderEmptyState() {
+    if (isReal()) {
+      return `
+        <div class="empty-state">
+          <div class="empty-arrow">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+          <div class="empty-title">选一个种子，一键转发</div>
+          <div class="empty-desc">点左侧「转发此种 →」，粘贴源站详情页链接后点一下按钮，就会打开填好全表的 rousi.pro 页面；最后<b>核对并手动发布</b>。</div>
+          <div class="notice" id="firstUseNotice">
+            <span class="n-ico">${server.bridgeOnline ? '✓' : '⚠'}</span>
+            <span id="firstUseText">${bridgeHintHtml()}</span>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="empty-state">
+        <div class="empty-arrow">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+        <div class="empty-title">还没有选中种子</div>
+        <div class="empty-desc">在左侧选择一个 qB 中的种子，点<b>「准备转发」</b>。试台会先检查来源与目标站，再由浏览器桥自动生成发布草稿。</div>
+        <div class="steps">
+          ${[
+            ['选择种子并做基础预检', '源站定位、种子文件、重复检查'],
+            ['打开源页，自动抓取数据', '标题 / 简介 / MediaInfo / 截图'],
+            ['自动跳 rousi.pro 发布页填表 + 截图注入', '生成发布草稿'],
+            ['你核对表单后手动发布', '专用员确认，不代点提交'],
+            ['发布完成后自动取回 rousi.pro 新种并加回原 qB', '继续做种']
+          ].map(([b, s], i) => `
+            <div class="step-item">
+              <div class="step-num">${i + 1}</div>
+              <div class="step-text"><b>${b}</b><br>${s}</div>
+            </div>`).join('')}
+        </div>
+        <div class="notice" id="firstUseNotice">
+          <span class="n-ico">${server.bridgeOnline ? '✓' : '⚠'}</span>
+          <span id="firstUseText">${bridgeHintHtml()}</span>
+        </div>
+      </div>`;
+  }
+
+  // 真实模式一键转发卡片：只保留种子标题 + 详情页链接输入 + 一个大按钮，步骤最少
+  function renderRealQuickForward(t) {
+    const detailUrl = state.detailUrlDraft[t.id] || t.detailUrl || t.url || '';
+    const bridgeOk = server.bridgeOnline;
+    const bridgeVerOk = server.bridgeVersion === '1.4.0';
+    return `
+      <div class="quick-forward">
+        <div class="quick-label">一键转发到 rousi.pro</div>
+        <div class="quick-title">${esc(t.title)}</div>
+        <div class="quick-meta">
+          <span class="tag ${t.qbClass}"><span class="tdot"></span>${esc(t.qb)}</span>
+          <span class="tag site ${t.located ? '' : 'unlocated'}"><span class="tdot"></span>${esc(t.site)}</span>
+          <span class="tag accent-soft"><span class="tdot"></span>${esc(t.sizeLabel)}</span>
+        </div>
+        <div class="quick-field-label">源站详情页链接</div>
+        <input type="text" id="detailUrlInput" class="detail-url-input"
+          value="${esc(detailUrl)}"
+          placeholder="粘贴该种子在 ${esc(t.site)} 的详情页网址，如 https://.../details.php?id=..." />
+        <button class="btn btn-primary quick-btn" id="btnQuickForward" ${t.transferable ? '' : 'disabled'}>${bridgeOk && !bridgeVerOk ? '重装 1.4.0 浏览器桥 →' : '转发此种 →'}</button>
+        <div class="quick-tip">${bridgeOk && !bridgeVerOk
+          ? '当前浏览器桥是旧版（' + esc(server.bridgeVersion || '?') + '），点上方按钮或右上角「安装/更新浏览器桥」重装到 1.4.0 后即可一键转发。'
+          : '点一下即打开填好全表的 rousi.pro 页面（含中文副标题 / 简介 / 截图 / MediaInfo），核对后由你手动发布。'}</div>
+        <div class="quick-status ${bridgeOk ? 'ok' : 'warn'}">${bridgeOk
+          ? '浏览器桥在线 ✓' + (server.bridgeVersion ? ' v' + esc(server.bridgeVersion) : '') +
+            (server.bridgeVersion === '1.4.0' ? '' : '（⚠ 请重装 1.4.0）')
+          : '⚠ 浏览器桥未在线：请先安装 1.4.0 桥脚本并在浏览器登录源站 / rousi.pro'}</div>
+      </div>`;
+  }
+
+  function renderDetail(t) {
+    const blockedNote = t.transferable
+      ? '点击后浏览器桥将按需触发源站抓取与 rousi.pro 填表，最终由你核对提交'
+      : '该种子尚未满足可转发条件（源站未定位 / 状态不符），主要用于演示不可转发前置拦截';
+    return `
+      <div class="detail-card">
+        <div class="detail-title">${esc(t.title)}</div>
+        <div class="detail-meta">
+          <span class="tag accent-soft"><span class="tdot"></span>${esc(t.sizeLabel)}</span>
+          <span class="tag ${t.qbClass}"><span class="tdot"></span>${esc(t.qb)}</span>
+          <span class="tag site ${t.located ? '' : 'unlocated'}"><span class="tdot"></span>${esc(t.site)}·${t.located ? '已定位' : '待定位'}</span>
+          <span class="tag status-${t.statusType}"><span class="tdot"></span>${esc(t.status)}</span>
+        </div>
+      </div>
+
+      <div class="section-label"><span>基础预检</span><span class="badge-ok">${t.transferable ? '5 / 5 通过' : '部分未通过'}</span></div>
+      <div class="checklist">
+        ${preflightItems(t).map((it) => `
+          <div class="check-item">
+            <span class="c-ico ${it.ok ? '' : 'warn'}">${it.ok ? '✓' : '!'}</span>
+            <span>${it.ok ? '<b>' + esc(it.label) + '</b>' : esc(it.label) + '（' + esc(it.note) + '）'}</span>
+          </div>`).join('')}
+      </div>
+
+      ${isReal() && t.transferable ? `
+        <div class="section-label" style="margin-top:12px;"><span>源站详情页链接（详情页发起）</span></div>
+        <div class="detail-url-box">
+          <input type="text" id="detailUrlInput" class="detail-url-input"
+            value="${esc(state.detailUrlDraft[t.id] || t.detailUrl || t.url || '')}"
+            placeholder="粘贴该种子在 ${esc(t.site)} 的详情页网址，如 https://.../details.php?id=..." />
+          <button class="btn btn-primary" id="btnOpenDetail">打开详情页 · 新桥自动抓取填表</button>
+        </div>
+        <div class="hint-line">qB 种子通常不带详情页链接。把详情页网址贴进来，点上方按钮即打开源站详情页，新桥会自行抓取全量（标题/简介/截图/MediaInfo）并跳 rousi.pro 填全表，不依赖旧浮球。</div>
+      ` : ''}
+
+      <div class="action-bar">
+        <button class="btn btn-primary btn-big" id="btnStart" ${t.transferable ? '' : 'disabled'}>${isReal() ? '▶ 开始转种' : '▶ 开始转种'}</button>
+      </div>
+      <div class="hint-line">${esc(blockedNote)}</div>
+      <div class="action-bar-row" style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" id="btnBackEmpty" style="flex:none;">← 返回说明</button>
+      </div>`;
+  }
+
+  function preflightItems(t) {
+    return [
+      { ok: t.located, label: '源站详情页已定位', note: '未匹配到详情页' },
+      { ok: t.transferable, label: '种子文件可获取', note: '源文件不可达' },
+      { ok: true, label: `分类 / 分辨率 / 来源可推断（${esc(t.category)}）` },
+      { ok: t.transferable, label: 'rousi.pro 无重复种子', note: '疑似已有同版本' },
+      { ok: t.transferable, label: `截图源可用（${t.screenshots} 张）`, note: '暂无截图源' }
+    ];
+  }
+
+  function renderFlow(t) {
+    const finished = state.view === 'done';
+    const stepsHtml = FLOW_STEPS.map((s, i) => {
+      const st = state.stepStatus[i] || 'wait';
+      const ico = st === 'done' ? '✓' : st === 'active' ? '<span class="spinner"></span>' : (i + 1);
+      const label = st === 'done' ? '完成' : st === 'active' ? '进行中' : '等待';
+      return `<div class="flow-step ${st === 'active' ? 'active' : st === 'done' ? 'done' : ''}">
+        <div class="flow-icon">${ico}</div>
+        <div class="flow-name">${esc(s.name)}</div>
+        <div class="flow-state">${label}</div>
+      </div>`;
+    }).join('');
+
+    const logsHtml = state.logs.map((l) => {
+      const cls = l.level === 'ok' ? 'ok' : l.level === 'warn' ? 'warn' : 'info';
+      return `<div class="log-line"><span class="${cls}">${esc(l.text)}</span></div>`;
+    }).join('') + (finished ? '' : '<span class="log-cursor"></span>');
+
+    return `
+      <div class="detail-card" style="margin-bottom:14px;">
+        <div class="detail-title" style="font-size:12.5px;">${esc(t.title)}</div>
+        <div class="detail-meta">
+          <span class="tag accent-soft">${esc(t.sizeLabel)}</span>
+          <span class="tag ${t.qbClass}">${esc(t.qb)}</span>
+          <span class="tag site">${esc(t.site)}</span>
+        </div>
+      </div>
+
+      <div class="section-label"><span>转种流程</span><span class="badge-ok">${finished ? '5 / 5 全部完成' : '演示动画中'}</span></div>
+      <div class="flow">${stepsHtml}</div>
+
+      <div class="log-box" id="logBox">${logsHtml}</div>
+
+      ${finished ? `
+        <div class="success-banner">
+          <div class="s-ico">✓</div>
+          <div>
+            <div class="success-title">${isReal() ? '已打开源站详情页' : '转发完成'}</div>
+            <div class="success-desc">${isReal()
+              ? '已让浏览器打开源站详情页，新桥自行抓取<b>标题 / 简介 / 截图 / MediaInfo</b> 全量并跳 rousi.pro 填全表（不依赖旧浮球）；请你在浏览器核对表单并<b>手动提交发布</b>。发布完成后再取回新种加回 <b>' + esc(t.qb) + '</b>。'
+              : '已在 rousi.pro 生成并核对发布草稿，新种子已自动取回并加回 <b>' + esc(t.qb) + '</b> 做种。<br>本结果为模拟演示，未产生真实站内发布。'}</div>
+          </div>
+        </div>
+        <div class="action-bar-row">
+          <button class="btn btn-primary" id="btnReset">↻ 重置演示</button>
+          <button class="btn btn-ghost" id="btnBackEmpty">返回说明</button>
+        </div>` : ''}`;
+  }
+
+  /* ============================================================
+     5b. 渲染：本轮明细
+     ============================================================ */
+  function renderDetailLog() {
+    const body = $('detailLogBody');
+    const meta = $('detailLogMeta');
+    if (state.logs.length === 0) {
+      meta.textContent = '尚未运行';
+      body.innerHTML = '<div class="detail-log-empty">尚未运行转种流程。选中一个种子并点击「开始转种」或「准备转发」后，这里会逐条列出本轮转种明细。</div>';
+      return;
+    }
+    meta.textContent = `共 ${state.logs.length} 条 · ${state.view === 'done' ? '本轮完成' : '执行中'}`;
+    body.innerHTML = '<div class="detail-log-list">' + state.logs.map((l, i) => `
+      <div class="detail-log-row">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="txt">${esc(l.text.trim())}</span>
+        <span class="lv ${l.level === 'ok' ? 'ok' : l.level === 'warn' ? 'warn' : 'info'}">${l.level === 'ok' ? '完成' : l.level === 'warn' ? '提示' : '信息'}</span>
+      </div>`).join('') + '</div>';
+  }
+
+  /* ============================================================
+     6. 交互逻辑
+     ============================================================ */
+  function selectTorrent(id, view) {
+    const t = state.torrents.find((x) => x.id === id);
+    if (!t) return;
+    state.selectedId = id;
+    state.view = view || 'detail';
+    state.flowStep = -1;
+    state.stepStatus = [];
+    state.logs = [];
+    renderTable();
+    renderWorkbench();
+    renderDetailLog();
+  }
+
+  function addLog(text, level) {
+    state.logs.push({ text, level: level || 'info' });
+    const box = $('logBox');
+    if (box) {
+      box.innerHTML = state.logs.map((l) =>
+        `<div class="log-line"><span class="${l.level === 'ok' ? 'ok' : l.level === 'warn' ? 'warn' : 'info'}">${esc(l.text)}</span></div>`
+      ).join('') + '<span class="log-cursor"></span>';
+      box.scrollTop = box.scrollHeight;
+    }
+    renderDetailLog();
+  }
+
+  const timers = [];
+  function clearTimers() {
+    while (timers.length) clearTimeout(timers.pop());
+  }
+
+  function startFlow() {
+    const t = findSelected();
+    if (!t || !t.transferable) return;
+    const real = isReal();
+    // 真实模式：一步完成，不演 5 步假动画、不打开源站详情页标签
+    if (real) {
+      const detailUrl = (state.detailUrlDraft[t.id] || t.detailUrl || t.url || '').trim();
+      oneClickForward(t, detailUrl);
+      return;
+    }
+    clearTimers();
+    state.view = 'running';
+    state.flowStep = 0;
+    state.stepStatus = FLOW_STEPS.map(() => 'wait');
+    state.logs = [];
+    renderWorkbench();
+    renderDetailLog();
+
+    // 真实模式下先提醒桥未就绪，不假装完成
+    if (real && !server.bridgeOnline) {
+      addLog('[提示] 浏览器桥未在线：请先安装 rousi-bridge.user.js，并在浏览器登录源站与 rousi.pro', 'warn');
+      showToast('请先安装浏览器桥并在浏览器登录源站与 rousi.pro');
+    }
+
+    // 真实模式「详情页发起」：必须有源站详情页链接，新桥才能抓全量并跳 rousi.pro 填表。
+    // 没有链接就不演全流程假动画、不谎报"命令已下发"，只做预检并明确引导粘贴链接。
+    const detailUrl = (state.detailUrlDraft[t.id] || t.detailUrl || t.url || '').trim();
+    if (real && !detailUrl) {
+      startStep(0);
+      addLog('[1/5] 预检：' + t.site + ' 已定位，rousi.pro 无重复种子', 'info');
+      if (server.bridgeOnline) runPreflight(t);
+      finishStep(0, '  ✓ 基础预检通过，等待源站详情页链接', 'ok');
+      addLog('[2/5] qB 种子未包含源站详情页链接，无法自动打开源页', 'warn');
+      addLog('  ! 请回到种子详情，在「源站详情页链接」框粘贴该种详情页网址，再点「打开详情页 · 新桥自动抓取填表」', 'warn');
+      state.stepStatus[1] = 'wait';
+      state.flowStep = 1;
+      renderWorkbench();
+      renderDetailLog();
+      showToast('缺少源站详情页链接：请粘贴详情页网址后点「打开详情页」');
+      return;
+    }
+
+    const stepDuration = 820;
+    const startStep = (i) => {
+      state.flowStep = i;
+      state.stepStatus[i] = 'active';
+      renderWorkbench();
+    };
+    const finishStep = (i, logText, level) => {
+      state.stepStatus[i] = 'done';
+      addLog(logText, level || 'ok');
+      renderWorkbench();
+    };
+
+    timers.push(setTimeout(() => {
+      startStep(0);
+      addLog(real
+        ? '[1/5] 预检：' + t.site + ' 已定位，rousi.pro 无重复种子'
+        : '[1/5] 基础预检通过：' + t.site + ' 已定位，rousi.pro 无重复种子', 'info');
+      if (real) runPreflight(t);
+    }, 120));
+
+    timers.push(setTimeout(() => finishStep(0, `  ✓ 预检 5/5 通过，种子文件可获取（${t.sizeLabel}）`), 120 + stepDuration));
+
+    timers.push(setTimeout(() => startStep(1), 120 + stepDuration + 120));
+    timers.push(setTimeout(() => {
+      if (real) {
+        if (t.detailUrl || t.url) {
+          addLog('[2/5] 已下发 openDetail，新桥将在源站详情页自行抓取标题/简介/截图/MediaInfo…', 'info');
+          invokeBrowserBridge('openDetail', { title: t.title, site: t.site, url: t.detailUrl || t.url });
+          finishStep(1, '  ✓ 详情页已打开，新桥将自行抓全量并填 rousi.pro', 'info');
+        } else {
+          addLog('[2/5] 请在浏览器打开该种子在「' + t.site + '」的详情页', 'warn');
+          addLog('  ! qB 种子未存详情页链接；贴入详情页网址后由新桥自行抓全量并填 rousi.pro', 'info');
+          finishStep(1, '  ! 需你粘贴源站详情页网址', 'warn');
+        }
+      } else {
+        addLog(`[2/5] 打开源页，自动抓取完成：标题 / 简介 / MediaInfo / 截图 ${t.screenshots} 张`, 'info');
+        finishStep(1, `  ✓ ${t.site} 详情页字段已解析`);
+      }
+    }, 120 + stepDuration * 2));
+
+    timers.push(setTimeout(() => startStep(2), 120 + stepDuration * 2 + 120));
+    timers.push(setTimeout(() => {
+      if (real) {
+        addLog('[3/5] 新桥从详情页抓全量并自行填 rousi.pro/upload', 'info');
+        finishStep(2, '  ✓ 全量填表由新桥完成', 'info');
+      } else {
+        addLog('[3/5] 已跳转 rousi.pro 发布页，自动填表 + 截图已注入', 'info');
+        invokeBrowserBridge('fillRousiForm', { torrentId: t.id, screenshots: t.screenshots });
+        finishStep(2, '  ✓ 草稿已就绪（分类 / 标题 / 简介 / 截图）');
+      }
+    }, 120 + stepDuration * 3));
+
+    timers.push(setTimeout(() => startStep(3), 120 + stepDuration * 3 + 120));
+    timers.push(setTimeout(() => {
+      if (real) {
+        addLog('[4/5] 请你在浏览器核对 rousi.pro 发布表单并手动提交发布', 'warn');
+        finishStep(3, '  ✓ 等待人工核对发布（本程序不代点提交）', 'info');
+      } else {
+        addLog('[4/5] 等待专用员核对并提交发布（模拟：已确认）', 'warn');
+        finishStep(3, '  ✓ 表单核对完成，已由你手动发布');
+      }
+    }, 120 + stepDuration * 4));
+
+    timers.push(setTimeout(() => startStep(4), 120 + stepDuration * 4 + 120));
+    timers.push(setTimeout(() => {
+      if (real) {
+        addLog(`[5/5] 取回新种需等你在 rousi.pro 手动发布完成后进行；发布后点「取回新种加回 ${t.qb}」即可`, 'info');
+        finishStep(4, '  ✓ 等待人工发布（本程序不代点提交）', 'info');
+      } else {
+        addLog(`[5/5] 已取回 rousi.pro 新种并加回 ${t.qb} 做种`, 'info');
+        addTorrentBackToQb(t);
+        finishStep(4, `  ✓ 已加入 ${t.qb} 并开始做种`);
+      }
+    }, 120 + stepDuration * 5));
+
+    timers.push(setTimeout(() => {
+      state.view = 'done';
+      state.completedRounds += 1;
+      $('lastRun').textContent = '刚刚';
+      renderHeroStats();
+      renderWorkbench();
+      renderDetailLog();
+      showToast(real
+        ? (server.bridgeOnline ? '已打开源站详情页，新桥将自行抓全量并填 rousi.pro，请核对后手动发布' : '请先安装浏览器桥并登录源站 / rousi.pro')
+        : '模拟转发流程完成，可重置再次演示');
+    }, 120 + stepDuration * 5 + (real ? 900 : 260)));
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    $('toastMsg').textContent = msg;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  }
+
+  function spinIcon(el) {
+    el.classList.remove('spin-once');
+    void el.offsetWidth;
+    el.classList.add('spin-once');
+  }
+
+  /* ============================================================
+     7. 事件绑定
+     ============================================================ */
+  $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderTable(); });
+  $('qbFilter').addEventListener('change', (e) => { state.qbFilter = e.target.value; renderTable(); });
+  $('siteFilter').addEventListener('change', (e) => { state.siteFilter = e.target.value; renderTable(); });
+  $('onlyTransferable').addEventListener('change', (e) => { state.onlyTransferable = e.target.checked; renderTable(); });
+  $('onlyActive').addEventListener('change', (e) => { state.onlyActive = e.target.checked; renderTable(); });
+
+  $('torrentBody').addEventListener('click', (e) => {
+    const prep = e.target.closest('[data-prep]');
+    if (prep) {
+      e.stopPropagation();
+      const id = prep.getAttribute('data-prep');
+      const t = state.torrents.find((x) => x.id === id);
+      if (!t) return;
+      selectTorrent(id, 'detail');
+      if (t.transferable) {
+        if (isReal()) {
+          // 真实模式：同步打开 rousi.pro/upload + 后台 autoGrab，一步完成，只弹一个标签
+          const url = (state.detailUrlDraft[t.id] || t.detailUrl || t.url || '').trim();
+          if (!oneClickForward(t, url)) {
+            setTimeout(() => { const inp = $('detailUrlInput'); if (inp) inp.focus(); }, 60);
+          }
+        } else {
+          showToast(`已选中「${t.group}」种子，开始转种`);
+          startFlow();
+        }
+      } else {
+        showToast('该种子暂不可转发：请先完成源站定位或检查做种状态');
+      }
+      return;
+    }
+    const row = e.target.closest('tr[data-id]');
+    if (row) {
+      clearTimers();
+      selectTorrent(row.getAttribute('data-id'), 'detail');
+    }
+  });
+
+  $('btnRefresh').addEventListener('click', () => {
+    const btn = $('btnRefresh');
+    btn.disabled = true;
+    spinIcon($('refreshIco'));
+    setTimeout(async () => {
+      state.torrents = await fetchQbTorrents();
+      state.refreshLabel = '刚刚';
+      btn.disabled = false;
+      renderHeroStats();
+      renderTable();
+      if (isReal()) {
+        const w = server.lastWarnings;
+        if (w.length) showToast('已拉取 ' + state.torrents.length + ' 条；' + w.length + ' 个 qB 未连通，请看种子列表上方提示');
+        else showToast('已从真实 qB 拉取 ' + state.torrents.length + ' 条种子');
+      } else {
+        showToast('qB 种子清单已刷新（模拟数据）');
+      }
+    }, isReal() ? 100 : 520);
+  });
+
+  // 顶部「重新检测」
+  $('btnRecheck').addEventListener('click', async () => {
+    const btn = $('btnRecheck');
+    btn.disabled = true;
+    spinIcon($('recheckIco'));
+    await refreshServerStatus();
+    $('recheckTime').textContent = '刚刚';
+    btn.disabled = false;
+    if (isReal()) {
+      showToast('检测完成：本地服务 ' + (server.bridgeOnline ? '在线，浏览器桥已连接' : '在线，浏览器桥未连接'));
+    } else {
+      showToast('转发引擎检测完成：4 / 4 项就绪（模拟数据）');
+    }
+  });
+
+  // 顶部「立即转发一轮」
+  $('btnRunRound').addEventListener('click', () => {
+    const t = findSelected();
+    if (!t) {
+      showToast('请先选择一个种子，或点表格中的「转发此种」');
+      return;
+    }
+    if (!t.transferable) {
+      showToast('当前选中种子不可转发，请另选一个可转发种子');
+      return;
+    }
+    if (state.view === 'running') {
+      showToast('转发流程正在执行中，请稍候');
+      return;
+    }
+    startFlow();
+  });
+
+  // 工作台内动态按钮（事件委托）
+  $('workBody').addEventListener('click', (e) => {
+    if (e.target.closest('#btnQuickForward') || e.target.closest('#btnOpenDetail')) {
+      const t = findSelected();
+      if (!t) return;
+      const inp = $('detailUrlInput');
+      const url = ((inp && inp.value) || '').trim();
+      oneClickForward(t, url);
+      return;
+    }
+    if (e.target.closest('#btnStart')) { startFlow(); return; }
+    if (e.target.closest('#btnReset')) {
+      clearTimers();
+      state.stepStatus = [];
+      state.logs = [];
+      state.view = 'detail';
+      renderWorkbench();
+      renderDetailLog();
+      showToast('已重置，可再次点击「开始转种」');
+      return;
+    }
+    if (e.target.closest('#btnBackEmpty')) {
+      clearTimers();
+      state.selectedId = null;
+      state.view = 'empty';
+      renderTable();
+      renderWorkbench();
+    }
+  });
+
+  // 浏览器桥模态框（顶栏按钮 / 右下设置球）
+  const modal = $('bridgeModal');
+  function openModal() {
+    renderBridgeStatus();
+    syncBridgeLinks();
+    modal.classList.add('open');
+  }
+  function closeModal() { modal.classList.remove('open'); }
+  $('btnBridge').addEventListener('click', openModal);
+  $('btnFabSettings').addEventListener('click', openModal);
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalCancel').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); closeSettings(); }
+  });
+  $('btnMockInstall').addEventListener('click', () => {
+    closeModal();
+    if (server.bridgeOnline) {
+      showToast('浏览器桥已在线 ✓，可直接选种转发');
+    } else if (server.online) {
+      showToast('请在 Tampermonkey 中安装下载的浏览器桥脚本，并保持本页在前台');
+    } else {
+      showToast('演示模式：请先双击「启动.bat」启动本地服务');
+    }
+  });
+
+  /* ============================================================
+     7c. 设置模态框 —— qB 实例增删/编辑/测试连接/保存配置
+     ============================================================ */
+  const settingsModal = $('settingsModal');
+  function openSettings() {
+    renderServerStatusBlock();
+    renderQbList(server.config.qbs && server.config.qbs.length
+      ? server.config.qbs
+      : [{ id: 'qb-1', name: '家nas-qb', baseUrl: '', username: '', password: '' }]);
+    renderProxySettings();
+    settingsModal.classList.add('open');
+  }
+  function closeSettings() { settingsModal.classList.remove('open'); }
+
+  function renderProxySettings() {
+    const p = server.config.proxy || {};
+    $('proxyEnabled').checked = !!p.enabled;
+    $('proxyUrl').value = p.url || 'http://127.0.0.1:7897';
+    $('proxySaveResult').textContent = '';
+    $('proxySaveResult').className = 'proxy-save-result';
+  }
+
+  function renderServerStatusBlock() {
+    const dot = $('serverDot');
+    const txt = $('serverStatusText');
+    if (server.online) {
+      dot.className = 's-dot on';
+      txt.innerHTML = '本地服务已连接：<code>127.0.0.1:' + server.port + '</code> · 当前模式：<b>' +
+        (isReal() ? '真实模式' : '演示模式（请填写并保存至少一个 qB 账号以启用真实模式）') + '</b>';
+    } else {
+      dot.className = 's-dot off';
+      txt.textContent = '未检测到本地服务（演示模式）——请双击「启动.bat」启动 server.py';
+    }
+    $('settingsBridgeStatus').textContent = !server.online ? '未检测'
+      : (server.bridgeOnline ? '在线 ✓ · v' + (server.bridgeVersion || '旧版') + (server.bridgeVersion === '1.4.0' ? '' : '（请重装 1.4.0）')
+      : '未在线（请安装桥脚本并登录源站/rousi.pro）');
+  }
+
+  // qB 地址容错：用户常只填 192.168.31.8:8670，缺少协议时自动补 http://
+  function normUrl(v) {
+    let s = String(v || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) s = 'http://' + s.replace(/^\/+/, '');
+    return s.replace(/\/+$/, '');
+  }
+
+  function collectQbCards() {
+    return [...document.querySelectorAll('#qbList .qb-card')].map((card) => ({
+      id: card.getAttribute('data-id') || ('qb-' + Math.random().toString(36).slice(2, 8)),
+      name: card.querySelector('[data-f="name"]').value.trim(),
+      baseUrl: normUrl(card.querySelector('[data-f="baseUrl"]').value),
+      username: card.querySelector('[data-f="username"]').value.trim(),
+      password: card.querySelector('[data-f="password"]').value
+    }));
+  }
+
+  function renderQbList(qbs) {
+    $('qbList').innerHTML = (qbs || []).map((q, idx) => `
+      <div class="qb-card" data-id="${esc(q.id || ('qb-' + (idx + 1)))}">
+        <div class="qb-card-head">
+          <b>qB 实例 ${idx + 1}</b>
+          <button type="button" class="btn btn-ghost btn-sm" data-del-qb>删除</button>
+        </div>
+        <div class="qb-grid">
+          <div class="qb-field"><label>名称</label><input class="input" data-f="name" value="${esc(q.name || '')}" placeholder="如 家nas-qb" /></div>
+          <div class="qb-field"><label>baseUrl（WebUI 地址）</label><input class="input" data-f="baseUrl" value="${esc(q.baseUrl || '')}" placeholder="如 192.168.31.8:8670（自动补 http://）" /></div>
+          <div class="qb-field"><label>用户名</label><input class="input" data-f="username" value="${esc(q.username || '')}" placeholder="admin" /></div>
+          <div class="qb-field"><label>密码</label><input class="input" type="password" data-f="password" value="${esc(q.password || '')}" placeholder="留空则不启用真实连接" /></div>
+        </div>
+        <div class="qb-card-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-test-qb>测试连接</button>
+          <span class="qb-test-result" data-test-out></span>
+        </div>
+      </div>`).join('');
+  }
+
+  $('btnSettings').addEventListener('click', async () => {
+    if (server.online) {
+      try { server.config = await apiGet('/api/config'); } catch (e) { /* 保留旧值 */ }
+      try { server.config.proxy = await apiGet('/api/proxy'); } catch (e) { /* 保留旧值 */ }
+    }
+    openSettings();
+  });
+  $('settingsClose').addEventListener('click', closeSettings);
+  $('settingsCancel').addEventListener('click', closeSettings);
+  settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettings(); });
+  $('btnAddQb').addEventListener('click', () => {
+    const qbs = collectQbCards();
+    qbs.push({ id: 'qb-' + Date.now(), name: '', baseUrl: '', username: '', password: '' });
+    renderQbList(qbs);
+  });
+  // 地址输入失焦时自动补全 http:// 并回写到输入框，所见即所得
+  $('qbList').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-f') === 'baseUrl') {
+      t.value = normUrl(t.value);
+    }
+  });
+
+  $('qbList').addEventListener('click', async (e) => {
+    const card = e.target.closest('.qb-card');
+    if (!card) return;
+    if (e.target.closest('[data-del-qb]')) {
+      card.remove();
+      return;
+    }
+    if (e.target.closest('[data-test-qb]')) {
+      const out = card.querySelector('[data-test-out]');
+      if (!server.online) {
+        out.className = 'qb-test-result err';
+        out.textContent = '请先启动本地服务（启动.bat）';
+        return;
+      }
+      out.className = 'qb-test-result';
+      out.textContent = '测试中…';
+      try {
+        const res = await apiPost('/api/qb/test', {
+          baseUrl: normUrl(card.querySelector('[data-f="baseUrl"]').value),
+          username: card.querySelector('[data-f="username"]').value.trim(),
+          password: card.querySelector('[data-f="password"]').value
+        });
+        if (res.ok) {
+          out.className = 'qb-test-result ok';
+          out.textContent = '✓ 连接成功' + (res.version ? ' · qB ' + res.version : '');
+        } else {
+          out.className = 'qb-test-result err';
+          out.textContent = '✗ ' + (res.error || '连接失败');
+        }
+      } catch (err) {
+        out.className = 'qb-test-result err';
+        out.textContent = '✗ 请求失败：' + err.message;
+      }
+    }
+  });
+  $('btnSaveConfig').addEventListener('click', async () => {
+    if (!server.online) {
+      showToast('未检测到本地服务，请先双击「启动.bat」');
+      return;
+    }
+    const qbs = collectQbCards();
+    try {
+      const res = await apiPost('/api/config', {
+        qbs: qbs,
+        rousi: server.config.rousi || {},
+        proxy: collectProxy()
+      });
+      if (!res.ok) throw new Error(res.error || '保存失败');
+      server.config.qbs = qbs;
+      server.config.proxy = collectProxy();
+      await refreshServerStatus();
+      if (isReal()) {
+        state.torrents = await fetchQbTorrents();
+      } else {
+        state.torrents = SEED_TORRENTS.slice();
+      }
+      renderHeroStats();
+      renderTable();
+      closeSettings();
+      showToast(isReal() ? '配置已保存，已切换真实模式，已拉取 ' + state.torrents.length + ' 条真实种子' : '配置已保存（请填写至少一个 qB 账号密码以启用真实模式）');
+    } catch (err) {
+      showToast('保存配置失败：' + err.message);
+    }
+  });
+
+  function collectProxy() {
+    return {
+      enabled: !!$('proxyEnabled').checked,
+      url: ($('proxyUrl').value || '').trim() || 'http://127.0.0.1:7897',
+      bypassLocal: true
+    };
+  }
+  $('btnSaveProxy').addEventListener('click', async () => {
+    const out = $('proxySaveResult');
+    if (!server.online) {
+      out.className = 'proxy-save-result err';
+      out.textContent = '✗ 请先启动本地服务（启动.bat）';
+      return;
+    }
+    try {
+      const res = await apiPost('/api/proxy', collectProxy());
+      if (!res.ok || !res.proxy) throw new Error(res.error || '保存失败');
+      server.config.proxy = res.proxy;
+      out.className = 'proxy-save-result';
+      out.textContent = res.proxy.enabled
+        ? '✓ 代理已开启：' + res.proxy.url + '（本地服务与 qB 仍直连）'
+        : '✓ 代理已关闭（本地服务与 qB 直连）';
+      showToast(out.textContent);
+    } catch (err) {
+      out.className = 'proxy-save-result err';
+      out.textContent = '✗ 保存代理失败：' + err.message;
+    }
+  });
+
+  /* ============================================================
+     7a. GitHub 版本检查与一键更新
+     ============================================================ */
+  function compareVer(a, b) {
+    const pa = String(a || '').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+    const pb = String(b || '').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const x = pa[i] || 0, y = pb[i] || 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+
+  // 渲染横幅版本号 + 「有新版本」提示徽标
+  function renderVersion() {
+    const pill = $('verPill');
+    if (pill) pill.textContent = 'v' + server.appVersion;
+    const upd = $('verUpdatePill');
+    if (!upd) return;
+    const info = server.updateInfo;
+    if (info && info.enabled && info.hasUpdate) {
+      upd.style.display = 'inline-flex';
+      upd.textContent = '⬆ 有新版本 v' + info.latest + '，点此更新';
+    } else {
+      upd.style.display = 'none';
+    }
+  }
+
+  function renderGhPanel(info) {
+    const st = $('ghStatus'), notes = $('ghNotes'), apply = $('btnApplyUpdate');
+    if (!$('ghRepo')) return;
+    const gh = server.github || {};
+    if (document.activeElement !== $('ghRepo')) $('ghRepo').value = gh.repo || '';
+    if (document.activeElement !== $('ghBranch')) $('ghBranch').value = gh.branch || 'main';
+    if (!info) {
+      st.className = 'gh-status';
+      st.textContent = gh.repo ? '已配置 ' + gh.repo + '，点「检查更新」' : '未配置仓库';
+      apply.style.display = 'none';
+      notes.style.display = 'none';
+      return;
+    }
+    if (!info.enabled) {
+      st.className = 'gh-status err';
+      st.textContent = '未配置仓库（填 owner/repo 并保存）';
+      apply.style.display = 'none';
+      notes.style.display = 'none';
+      return;
+    }
+    if (info.hasUpdate) {
+      st.className = 'gh-status update';
+      st.textContent = '⬆ 有新版本：v' + info.current + ' → v' + info.latest + '（来源：' + (info.method === 'release' ? 'GitHub Release' : 'VERSION 文件') + '）';
+      apply.style.display = 'inline-block';
+      if (info.notes) {
+        notes.style.display = 'block';
+        notes.textContent = info.notes;
+      } else {
+        notes.style.display = 'none';
+      }
+    } else if (info.latest) {
+      st.className = 'gh-status ok';
+      st.textContent = '✓ 已是最新版本 v' + info.current + (info.fromCache ? '（缓存）' : '');
+      apply.style.display = 'none';
+      notes.style.display = 'none';
+    } else {
+      st.className = 'gh-status err';
+      st.textContent = '⚠ 检查失败：' + (info.error || '无法连接 GitHub，可开启代理后重试') + '（不影响转发使用）';
+      apply.style.display = 'none';
+      notes.style.display = 'none';
+    }
+  }
+
+  async function checkUpdate(force, silent) {
+    if (!server.online) {
+      if (!silent) showToast('未检测到本地服务，请先双击「启动.bat」');
+      return null;
+    }
+    const st = $('ghStatus');
+    if (!silent && st) { st.className = 'gh-status'; st.textContent = '正在检查 GitHub…'; }
+    try {
+      const info = await apiGet('/api/update/check' + (force ? '?force=1' : ''));
+      server.updateInfo = info;
+      renderVersion();
+      renderGhPanel(info);
+      if (!silent) {
+        if (info.hasUpdate) showToast('发现新版本 v' + info.latest + '，可点「立即更新」');
+        else if (info.latest) showToast('已是最新版本 v' + info.current);
+        else showToast('检查失败：' + (info.error || '网络不通'));
+      }
+      return info;
+    } catch (err) {
+      if (!silent && st) { st.className = 'gh-status err'; st.textContent = '✗ 检查失败：' + err.message; }
+      return null;
+    }
+  }
+
+  async function applyUpdate() {
+    if (!server.online) { showToast('未检测到本地服务'); return; }
+    const apply = $('btnApplyUpdate'), st = $('ghStatus');
+    if (apply) { apply.disabled = true; apply.textContent = '更新中…'; }
+    if (st) { st.className = 'gh-status'; st.textContent = '正在从 GitHub 下载并校验文件…'; }
+    try {
+      const res = await apiPost('/api/update/apply', {});
+      if (!res.ok) throw new Error(res.error || '更新失败');
+      if (st) { st.className = 'gh-status ok'; st.textContent = '✓ 更新成功' + (res.version ? ' v' + res.version : '') + (res.backup ? '（已备份 ' + res.backup + '）' : ''); }
+      showToast('更新成功' + (res.restart ? '，服务正在重启…' : ''));
+      if (res.restart) {
+        if (st) st.textContent += '，服务重启后页面将自动刷新';
+        // 轮询等待新服务上线后自动刷新
+        const oldBase = server.base;
+        let tries = 0;
+        const wait = setInterval(async () => {
+          tries++;
+          if (await probeBase([oldBase])) {
+            clearInterval(wait);
+            setTimeout(() => location.reload(), 400);
+          } else if (tries > 40) {
+            clearInterval(wait);
+            if (st) st.textContent += '（重启超时，请手动刷新页面）';
+          }
+        }, 500);
+      } else {
+        setTimeout(() => location.reload(), 600);
+      }
+    } catch (err) {
+      if (st) { st.className = 'gh-status err'; st.textContent = '✗ ' + err.message; }
+      showToast('更新失败：' + err.message);
+      if (apply) { apply.disabled = false; apply.textContent = '⬆ 立即更新并重启'; }
+    }
+  }
+
+  $('btnSaveGh').addEventListener('click', async () => {
+    if (!server.online) { showToast('请先启动本地服务（启动.bat）'); return; }
+    const repo = ($('ghRepo').value || '').trim();
+    const branch = ($('ghBranch').value || '').trim() || 'main';
+    try {
+      const res = await apiPost('/api/github', { repo, branch });
+      if (!res.ok) throw new Error(res.error || '保存失败');
+      server.github = res.github;
+      showToast(repo ? '仓库已保存：' + repo + '，正在检查更新…' : '已清空仓库（关闭更新检查）');
+      if (repo) checkUpdate(true, true);
+      else { server.updateInfo = null; renderVersion(); renderGhPanel(null); }
+    } catch (err) { showToast('保存仓库失败：' + err.message); }
+  });
+  $('btnCheckUpdate').addEventListener('click', () => checkUpdate(true, false));
+  $('btnApplyUpdate').addEventListener('click', applyUpdate);
+  $('verPill').addEventListener('click', () => {
+    $('btnSettings').click();
+    setTimeout(() => checkUpdate(false, false), 100);
+  });
+  $('verUpdatePill').addEventListener('click', applyUpdate);
+
+  // 打开设置时把当前仓库/检查状态填进面板
+  const _origBtnSettings = $('btnSettings');
+  _origBtnSettings.addEventListener('click', () => {
+    renderVersion();
+    renderGhPanel(server.updateInfo);
+  });
+
+  /* ============================================================
+     7b. 黑天 / 白天主题切换（默认白天，localStorage 记忆）
+     ============================================================ */
+  const THEME_KEY = 'rousi_theme';
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    $('btnThemeLight').classList.toggle('active', t === 'light');
+    $('btnThemeDark').classList.toggle('active', t === 'dark');
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 隐私模式下忽略 */ }
+  }
+  function initTheme() {
+    let saved = 'light';
+    try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { saved = 'light'; }
+    applyTheme(saved);
+  }
+  $('themeSwitch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-set-theme]');
+    if (!btn) return;
+    applyTheme(btn.getAttribute('data-set-theme'));
+  });
+
+  /* ============================================================
+     8. 初始化
+     ============================================================ */
+  initTheme();
+  mountLogos();
+  renderVersion();
+  renderHeroStats();
+  renderTable();
+  renderWorkbench();
+  renderDetailLog();
+  // 探测本地服务，自动决定演示/真实模式；定时同步桥在线状态
+  refreshServerStatus().then(() => {
+    if (isReal()) fetchQbTorrents().then((list) => {
+      state.torrents = list;
+      renderHeroStats();
+      renderTable();
+    });
+  });
+  setInterval(() => { if (server.online) refreshServerStatus(); }, 8000);
+  // 启动后延迟静默检查一次 GitHub 更新（有仓库才检查），之后每 30 分钟复查
+  setTimeout(() => { if (server.online && server.github && server.github.repo) checkUpdate(false, true); }, 2500);
+  setInterval(() => { if (server.online && server.github && server.github.repo) checkUpdate(false, true); }, 30 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
