@@ -257,6 +257,31 @@ def _parse_remote_version(raw: str) -> str:
     return m.group(1) if m else ""
 
 
+def _gh_fetch_file(repo: str, ref: str, filename: str) -> tuple[bytes, str]:
+    """取仓库某文件原始字节：优先 api.github.com Contents（国内更稳），回退 raw。
+
+    公开仓库匿名可读；返回 (bytes, error)，失败 bytes 为空。
+    """
+    import base64 as _b64
+    url = "https://api.github.com/repos/%s/contents/%s?ref=%s" % (
+        repo, urllib.parse.quote(filename), urllib.parse.quote(ref))
+    st, body, err = _gh_get(url, timeout=15.0)
+    if st == 200:
+        try:
+            obj = json.loads(body.decode("utf-8", errors="replace"))
+            if obj.get("encoding") == "base64" and obj.get("content"):
+                return _b64.b64decode("".join(obj["content"].split())), ""
+        except Exception as exc:  # noqa: BLE001
+            err = str(exc)
+    # 回退 raw
+    raw_url = "https://raw.githubusercontent.com/%s/%s/%s" % (
+        repo, urllib.parse.quote(ref), urllib.parse.quote(filename))
+    st2, body2, err2 = _gh_get(raw_url, timeout=15.0)
+    if st2 == 200 and body2:
+        return body2, ""
+    return b"", (err or "") + " / " + (err2 or ("HTTP %s" % st2))
+
+
 def check_github_update(force: bool = False) -> dict:
     """检查 GitHub 最新发布版本。任何网络异常都静默降级，绝不影响转发主流程。"""
     g = get_github()
@@ -306,18 +331,17 @@ def check_github_update(force: bool = False) -> dict:
     else:
         error = "Release API：%s" % (err or ("HTTP %s" % st))
 
-    # 方式二：回退 raw VERSION 文件（无 Release 或 API 失败时）
+    # 方式二：回退 VERSION 文件（无 Release 或 API 失败时）
     if not latest:
-        st2, body2, err2 = _gh_get(
-            "https://raw.githubusercontent.com/%s/%s/VERSION" % (repo, g["branch"]))
-        if st2 == 200:
-            latest = _parse_remote_version(body2.decode("utf-8", errors="replace"))
+        ver_blob, err2 = _gh_fetch_file(repo, g["branch"], "VERSION")
+        if ver_blob:
+            latest = _parse_remote_version(ver_blob.decode("utf-8", errors="replace"))
             if latest:
                 method = "version"
                 release_url = "https://github.com/%s" % repo
                 error = ""
         if not latest:
-            error = (error + "；" if error else "") + ("VERSION 文件：%s" % (err2 or ("HTTP %s" % st2)))
+            error = (error + "；" if error else "") + ("VERSION 文件：%s" % (err2 or "未取到"))
 
     base.update({
         "latest": latest,
@@ -378,10 +402,9 @@ def apply_github_update() -> dict:
 
     downloaded: dict[str, bytes] = {}
     for name in UPDATE_FILES:
-        url = "https://raw.githubusercontent.com/%s/%s/%s" % (repo, ref, urllib.parse.quote(name))
-        st, blob, err = _gh_get(url, timeout=20.0)
-        if st != 200:
-            return {"ok": False, "error": "拉取 %s 失败：%s" % (name, err or ("HTTP %s" % st)), "restart": False}
+        blob, err = _gh_fetch_file(repo, ref, name)
+        if not blob:
+            return {"ok": False, "error": "拉取 %s 失败：%s" % (name, err or "网络错误"), "restart": False}
         bad = _validate_update_file(name, blob)
         if bad:
             return {"ok": False, "error": "%s 校验失败：%s（已中止，未改动任何本地文件）" % (name, bad), "restart": False}
